@@ -58,6 +58,21 @@ typography:
     fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "18px"
     fontWeight: 600
+  prosa-rubrik:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: 1.2
+  ingress:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.5
+  prosa:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.55
   body:
     fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "15px"
@@ -218,7 +233,10 @@ Scopets färg räknas fram ur Läge och lagras aldrig. Varm uppför, guld vid kr
 ### Hierarchy
 - **Display** (600, 36px, 1.1, -0.01em; 28px under 900 px): `h1` på varje sida, namnet på Funktionsområdet eller Projektet.
 - **Brand** (700, 22px): "Apogee" bredvid ✦ i sidhuvudet.
-- **Title** (600, 18px): Funktionsområdets rubrik på startsidan.
+- **Title** (600, 18px): Funktionsområdets rubrik på startsidan, och underrubriker (`h3`) i löptext.
+- **Prosa-rubrik** (600, 24px, 1.2): Avsnittsrubrik (`h2`) i löptext, som på Hjälp. Ligger mellan Display och Title så att en lång sida får tre rubriknivåer.
+- **Ingress** (400, 18px, 1.5, `--mid`): Inledande stycke under `h1` i löptext.
+- **Prosa** (400, 15px, 1.55): Brödtext i löptext. Body med luftigare radavstånd för längre stycken.
 - **Body** (400, 15px, 1.4): Brödtext och listor.
 - **Control** (500, 14px): Knappar, fält, select.
 - **Meta** (400, 14px, `--dim`): Brödsmulor, metarader, nedräkning.

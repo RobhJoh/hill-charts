@@ -7,8 +7,7 @@
   // Stjärnkarta; the Ägare is changed from the selected row's action row. Writes are the parent's callbacks.
   import type { PersonVy, ScopeVy } from "../../core/index.js";
   import { lägeFärg, rampGradient, type Tema } from "../lib/hill.js";
-  import { hjälpHref } from "../lib/hjalp.js";
-  import { personHref } from "../lib/links.js";
+  import { hjälpHref, personHref } from "../lib/links.js";
   import { tona } from "../lib/rorelse.js";
 
   let {

@@ -1,16 +1,15 @@
 <script lang="ts">
   import { sjunka, vrid } from "./lib/rorelse.js";
-  import { router } from "./lib/router.svelte.js";
+  import { router, startaRouter } from "./lib/router.svelte.js";
   import Start from "./pages/Start.svelte";
   import Funktionsomrade from "./pages/Funktionsomrade.svelte";
   import Projekt from "./pages/Projekt.svelte";
   import Personer from "./pages/Personer.svelte";
   import Stjarnkarta from "./pages/Stjarnkarta.svelte";
   import Mina from "./pages/Mina.svelte";
-  import { personHref } from "./lib/links.js";
+  import { hjälpHref, personHref } from "./lib/links.js";
   import Saknas from "./pages/Saknas.svelte";
   import Hjalp from "./pages/Hjalp.svelte";
-  import { hjälpHref } from "./lib/hjalp.js";
   import Embed from "./pages/Embed.svelte";
   import VemStrip from "./components/VemStrip.svelte";
   import Marke from "./components/Marke.svelte";
@@ -20,6 +19,9 @@
   import { stängVidKlickUtanför } from "./lib/popover.js";
 
   const route = $derived(router.route);
+
+  // Back/forward, internal links and a direct load's hash, once mounted.
+  $effect(() => startaRouter());
 
   // Load Personer so the header can show the remembered Signatur.
   laddaPersoner().catch(() => {});

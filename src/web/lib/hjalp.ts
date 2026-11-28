@@ -1,24 +1,9 @@
 // The help page's content that is not prose: the dinner example stepped
-// through on the Hill chart, the example Scopes for Läsa diagrammet, and the
-// section anchors. Plain TypeScript, no Svelte and no DOM, so the page and the
-// entry points share one source.
-import { STILLA_EFTER_DAGAR, type ScopeVy } from "../../core/index.js";
-
-/** The help page's path. */
-export const HJÄLP = "/hjalp";
-
-/** The section anchors on the help page, shared by the page and every link into it. */
-export const ANKARE = {
-  middagen: "middagen",
-  läsaDiagrammet: "las-diagrammet",
-  stilla: "stilla",
-  såAnvänderViDen: "sa-anvander-vi-den",
-} as const;
-
-export type Ankare = (typeof ANKARE)[keyof typeof ANKARE];
-
-/** A link to the help page, at a section when one is given. */
-export const hjälpHref = (ankare?: Ankare): string => (ankare ? `${HJÄLP}#${ankare}` : HJÄLP);
+// through on the Hill chart and the example Scopes for Läsa diagrammet. Plain
+// TypeScript, no Svelte and no DOM. The section anchors and hjälpHref are
+// links, so they live with the other links (core/links.ts).
+import { DYGN_MS, ärStilla, type ScopeVy } from "../../core/index.js";
+import { KRÖNET } from "./hill.js";
 
 /** Shape Up chapter 13, *Show Progress*, and the anchors of its sections. */
 export const SHAPE_UP = "https://basecamp.com/shapeup/3.4-chapter-13";
@@ -27,6 +12,7 @@ export const SHAPE_UP_AVSNITT = {
   uppskattningar: "estimates-dont-show-uncertainty",
   enKulle: "work-is-like-a-hill",
   scopesPåKullen: "scopes-on-the-hill",
+  statusUtanAttFråga: "status-without-asking",
   ingenSägerJagVetInte: "nobody-says-i-dont-know",
   delaOmScopes: "prompts-to-refactor-the-scopes",
   byggDigUppför: "build-your-way-uphill",
@@ -36,9 +22,6 @@ export const SHAPE_UP_AVSNITT = {
 /** A link to a section of Shape Up chapter 13, or to the chapter. */
 export const shapeUpHref = (avsnitt?: (typeof SHAPE_UP_AVSNITT)[keyof typeof SHAPE_UP_AVSNITT]): string =>
   avsnitt ? `${SHAPE_UP}#${avsnitt}` : SHAPE_UP;
-
-/** Krönet's Läge: the top of the hill, between Utforskar and Genomför. */
-export const KRÖNET = 50;
 
 /** One stage of the dinner example: where its dot stands and why. */
 export type MiddagSteg = {
@@ -77,17 +60,27 @@ const EXEMPEL: readonly { id: string; namn: string; läge: number; stillaDagar: 
   { id: "exempel-rapport", namn: "Månadsrapport", läge: 86, stillaDagar: 5 },
 ];
 
-const DAG_MS = 24 * 60 * 60 * 1000;
+/** An example Scope's Ägare: a role, never a person. */
+const exempelÄgare = (namn: string): ScopeVy["ägare"] => ({ id: "exempel", namn, aktiv: true });
+
+/** The dinner as one Scope on the chart at a stage's Läge, just moved. */
+export const middagScope = (läge: number, nu: Date): ScopeVy => ({
+  id: "middagen",
+  namn: "Middagen",
+  läge,
+  ägare: exempelÄgare("Värden"),
+  flyttad: nu.toISOString(),
+  stillaDagar: 0,
+  stilla: false,
+});
 
 /**
  * The invented Scopes on the Läsa diagrammet example chart, as of `nu`: on both
- * halves of the hill, one of them Stilla. Always shown labelled as an example;
- * the Ägare is a role, not a person.
+ * halves of the hill, one of them Stilla by the core's own rule. Always shown
+ * labelled as an example.
  */
 export const exempelScopes = (nu: Date): ScopeVy[] =>
-  EXEMPEL.map((s) => ({
-    ...s,
-    ägare: { id: "exempel", namn: "Exempel", aktiv: true },
-    flyttad: new Date(nu.getTime() - s.stillaDagar * DAG_MS).toISOString(),
-    stilla: s.stillaDagar > STILLA_EFTER_DAGAR,
-  }));
+  EXEMPEL.map((s) => {
+    const flyttad = new Date(nu.getTime() - s.stillaDagar * DYGN_MS).toISOString();
+    return { ...s, ägare: exempelÄgare("Exempel"), flyttad, stilla: ärStilla(flyttad, nu, s.läge, false) };
+  });

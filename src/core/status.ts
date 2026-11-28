@@ -63,7 +63,8 @@ export function avslutadTid(logg: readonly Uppdatering[]): string | null {
 /** A Scope is Stilla once strictly more than this many days (of 24 h) pass without a Läge change. */
 export const STILLA_EFTER_DAGAR = 14;
 
-const DYGN_MS = 86_400_000;
+/** One day of 24 h, in milliseconds. */
+export const DYGN_MS = 86_400_000;
 
 /** Whole days from `iso` to `nu` (never negative). */
 export const dagarSedan = (iso: string, nu: Date): number =>

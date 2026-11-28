@@ -6,7 +6,10 @@ import { frånOklch, tillOklch } from "./farg.js";
 
 export type Tema = "natt" | "dag";
 
-/** Height of the hill (0–1) at a Läge (0–100): a single smooth crest at 50. */
+/** Krönet's Läge: the top of the hill, between Utforskar and Genomför. */
+export const KRÖNET = 50;
+
+/** Height of the hill (0–1) at a Läge (0–100): a single smooth crest at Krönet. */
 export const hillY = (läge: number) => (1 - Math.cos((2 * Math.PI * läge) / 100)) / 2;
 
 /**
@@ -138,7 +141,7 @@ export function radie(dagar: number): number {
  */
 export function höjdpunkt(från: number, till: number): "krön" | "mål" | null {
   if (till === 100 && från < 100) return "mål";
-  if (från < 50 && till >= 50) return "krön";
+  if (från < KRÖNET && till >= KRÖNET) return "krön";
   return null;
 }
 
@@ -298,7 +301,7 @@ export function placeraEtiketter(
     ];
     // At the crest a label under its star sits inside the hill, between the
     // slopes: stack upward first. Elsewhere take the nearest free spot.
-    if (Math.abs(s.läge - 50) <= 10) kandidater.push(...upp, ...ner);
+    if (Math.abs(s.läge - KRÖNET) <= 10) kandidater.push(...upp, ...ner);
     else kandidater.push(ner[0]!, ...upp.flatMap((u, i) => [u, ner[i + 1]!]));
     // Inside the chart and above its baseline: below it is the axis.
     const inom = (r: Låda) => r.x >= 0 && r.x + r.b <= box.bredd && r.y >= 0 && r.y + r.h <= box.bas;

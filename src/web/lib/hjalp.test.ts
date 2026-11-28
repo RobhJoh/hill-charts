@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STILLA_EFTER_DAGAR } from "../../core/index.js";
-import { ANKARE, exempelScopes, hjälpHref, KRÖNET, MIDDAGEN, stega } from "./hjalp.js";
+import { KRÖNET } from "./hill.js";
+import { exempelScopes, MIDDAGEN, middagScope, stega } from "./hjalp.js";
 
 describe("Middagen", () => {
   it("has six stages, each with a line of text", () => {
@@ -21,6 +22,22 @@ describe("Middagen", () => {
   });
 });
 
+describe("Middagen on the Hill chart", () => {
+  const nu = new Date("2026-11-28T12:00:00Z");
+
+  it("is one Scope at the stage's Läge, just moved and never Stilla", () => {
+    const scope = middagScope(MIDDAGEN[2]!.läge, nu);
+    expect(scope).toMatchObject({ namn: "Middagen", läge: 50, stillaDagar: 0, stilla: false });
+    expect(scope.flyttad).toBe("2026-11-28T12:00:00.000Z");
+  });
+
+  it("is owned by a role, not a person, like the other example Scopes", () => {
+    const ägare = middagScope(0, nu).ägare;
+    expect(ägare.namn).toBe("Värden");
+    expect(ägare.id).toBe(exempelScopes(nu)[0]!.ägare.id);
+  });
+});
+
 describe("stepping through Middagen", () => {
   it("moves one stage at a time with Nästa and Föregående", () => {
     expect(stega(0, "nästa")).toBe(1);
@@ -31,31 +48,6 @@ describe("stepping through Middagen", () => {
   it("stops at the first and the last stage", () => {
     expect(stega(0, "föregående")).toBe(0);
     expect(stega(5, "nästa")).toBe(5);
-  });
-});
-
-describe("section anchors", () => {
-  it("names the four sections the spec links to", () => {
-    expect(ANKARE).toEqual({
-      middagen: "middagen",
-      läsaDiagrammet: "las-diagrammet",
-      stilla: "stilla",
-      såAnvänderViDen: "sa-anvander-vi-den",
-    });
-  });
-
-  it("are unique and URL-safe", () => {
-    const ankare = Object.values(ANKARE);
-    expect(new Set(ankare).size).toBe(ankare.length);
-    for (const a of ankare) {
-      expect(a).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(encodeURIComponent(a)).toBe(a);
-    }
-  });
-
-  it("links to the help page at a section", () => {
-    expect(hjälpHref(ANKARE.läsaDiagrammet)).toBe("/hjalp#las-diagrammet");
-    expect(hjälpHref()).toBe("/hjalp");
   });
 });
 

@@ -23,9 +23,8 @@
   import { Avbruten, laddaPersoner, signatur } from "../lib/signatur.svelte.js";
   import { tema } from "../lib/tema.svelte.js";
   import type { Flytt } from "../lib/vemremsa.js";
-  import { funktionsområdeHref, projektHref } from "../lib/links.js";
+  import { ANKARE, funktionsområdeHref, hjälpHref, projektHref } from "../lib/links.js";
   import { router } from "../lib/router.svelte.js";
-  import { ANKARE, hjälpHref } from "../lib/hjalp.js";
   import StillaAntal from "../components/StillaAntal.svelte";
   import { grannar as ordnaGrannar } from "../lib/grannar.js";
   import Saknas from "./Saknas.svelte";

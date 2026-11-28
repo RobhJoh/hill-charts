@@ -1,21 +1,21 @@
 <script lang="ts">
   // Hjälp: what a Hill chart is and how it is used, in Swedish and in our own
   // words, after Shape Up chapter 13. The prose lives here; the dinner stages,
-  // the stepping, the example Scopes and the section anchors come from lib/hjalp.ts. Both charts
-  // are the real Hill chart, read-only (no `onflytta`), and marked as examples.
-  // Public page: no names, customers or internal links.
-  import { STILLA_EFTER_DAGAR, type ScopeVy } from "../../core/index.js";
+  // the stepping and the example Scopes come from lib/hjalp.ts, the section anchors from
+  // lib/links.ts. Both charts are the real Hill chart, read-only (no `onflytta`), and
+  // marked as examples. Public page: no names, customers or internal links.
+  import { STILLA_EFTER_DAGAR } from "../../core/index.js";
   import HillChart from "../components/HillChart.svelte";
   import {
-    ANKARE,
     exempelScopes,
-    hjälpHref,
     MIDDAGEN,
+    middagScope,
     SHAPE_UP_AVSNITT,
     shapeUpHref,
     stega,
     type Riktning,
   } from "../lib/hjalp.js";
+  import { ANKARE, hjälpHref } from "../lib/links.js";
   import { tema } from "../lib/tema.svelte.js";
 
   const nu = new Date();
@@ -26,18 +26,8 @@
   const sist = $derived(steg === MIDDAGEN.length - 1);
   const aktuellt = $derived(MIDDAGEN[steg]!);
 
-  /** The dinner as one Scope on the chart; its Ägare is a role, not a person. */
-  const middagen: ScopeVy[] = $derived([
-    {
-      id: "middagen",
-      namn: "Middagen",
-      läge: aktuellt.läge,
-      ägare: { id: "exempel", namn: "Värden", aktiv: true },
-      flyttad: nu.toISOString(),
-      stillaDagar: 0,
-      stilla: false,
-    },
-  ]);
+  /** The dinner as one Scope on the chart. */
+  const middagen = $derived([middagScope(aktuellt.läge, nu)]);
 
   // The controls stay focusable at the ends (aria-disabled, not disabled), so
   // keyboard focus is never lost; stepping past an end does nothing.
@@ -146,15 +136,16 @@
 
       <h3>Läge</h3>
       <p>
-        Varje stjärna är en Scope, och var den står på banan är dess Läge. Läge 0 är början av Utforskar, Krönet ligger
-        mitt på och Läge 100 betyder att Scopen är klar. Scopens Ägare flyttar den när läget ändras.
+        Varje punkt är en Scope, och var den står på kullen är dess Läge. Läge 0 är början av Utforskar, Krönet ligger
+        mitt på vid Läge 50 och Läge 100 är slutet av Genomför, där Scopen har nått målet. Scopens Ägare flyttar den när
+        läget ändras.
       </p>
 
       <h3>Färgen</h3>
       <p>
         En Scopes färg följer dess Läge och går från början till mål, så att du med en blick ser vilka som är kvar i
         Utforskar och vilka som är på väg ner mot målet. Färgen sätts aldrig för hand och betyder inget annat än var
-        Scopen står. Stjärnor som nyss har flyttats lyser lite större.
+        Scopen står. Punkter som nyss har flyttats lyser lite större.
       </p>
 
       <h3>Stilla</h3>
@@ -167,7 +158,7 @@
       <h3>Avslutat</h3>
       <p>
         Ett Projekt är Avslutat när alla dess Scopes står på Läge 100. Det följer bara Läge: ingen markerar ett Projekt som
-        Avslutat, och flyttas en Scope tillbaka är det Pågående igen.
+        Avslutat. Flyttas en Scope tillbaka från Läge 100, eller läggs en ny Scope till, är Projektet inte längre Avslutat.
       </p>
 
       <h3>Appetit</h3>
@@ -180,6 +171,11 @@
       <p>
         Ett Projekt är Över tid när Slutdatum har passerat utan att det är Avslutat. Det blir inte Avslutat av att tiden
         går ut. Då är frågan vad som kan strykas, inte hur mycket mer tid som behövs.
+      </p>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.scopesPåKullen)} target="_blank" rel="noopener">Scopes på kullen</a>
+        (på engelska).
       </p>
     </section>
 
@@ -206,7 +202,7 @@
       <p>
         En Scope som flyttas till Krönet för tidigt brukar glida tillbaka, när det visar sig att något ändå var oklart. Är du
         osäker, låt punkten stå kvar på Utforskar tills det svåra faktiskt är gjort. På Genomför flyttar du den sedan i takt
-        med att jobbet blir gjort, ända ner till slutet av kullen när Scopen är klar.
+        med att jobbet blir gjort, ända ner till Läge 100 när det sista är gjort.
       </p>
       <p class="kalla">
         Läs mer i Shape Up, kapitel 13:
@@ -219,7 +215,7 @@
       <h2 id={ANKARE.stilla}>Stilla</h2>
       <p>
         En Scope är Stilla när dess Läge inte har ändrats på mer än {STILLA_EFTER_DAGAR} dagar. Apogee markerar den på Hill
-        chart och räknar den i översikten. En Scope som är klar, eller som hör till ett Avslutat Projekt, är aldrig Stilla.
+        chart och räknar den i översikten. En Scope på Läge 100, eller som hör till ett Avslutat Projekt, är aldrig Stilla.
       </p>
       <p>
         Se en Stilla Scope som en uppräckt hand. Det är svårt att säga att man inte vet hur man ska komma vidare, och ofta
@@ -231,8 +227,8 @@
         kan området, eller mer tid att utforska.
       </p>
       <p>
-        Ibland står en Scope still för att den egentligen är flera delar. Då kan det hjälpa att dela upp den, så att varje del
-        kan röra sig för sig och det syns vilken del som är svår.
+        Ibland står en Scope still för att den egentligen rymmer flera Scopes. Då kan det hjälpa att dela upp den i mindre
+        Scopes, så att var och en kan röra sig för sig och det syns vilken som är svår.
       </p>
       <p class="kalla">
         Läs mer i Shape Up, kapitel 13:
@@ -246,8 +242,8 @@
     <section>
       <h2>Hitta och ordna Scopes</h2>
       <p>
-        En Scope är en del av Projektet som kan bli klar för sig. Ordningen ni tar dem i avgör när det okända kommer fram, så
-        välj den med omsorg:
+        En Scope samlar arbete i Projektet som hänger ihop och kan nå Läge 100 på egen hand. Ordningen ni tar dem i avgör
+        när det okända kommer fram, så välj den med omsorg:
       </p>
       <ul class="lista">
         <li><strong>Börja med det mest grundläggande.</strong> Den Scope som annat bygger på kommer först.</li>
@@ -256,8 +252,8 @@
           det finns tid att ändra sig.
         </li>
         <li>
-          <strong>Välj hellre små och nya delar.</strong> En liten del blir klar och visar rörelse. En del som är ny för
-          teamet är där det okända finns.
+          <strong>Välj hellre små och nya Scopes.</strong> En liten Scope når snabbt målet och visar rörelse. En Scope som
+          är ny för teamet är där det okända finns.
         </li>
         <li>
           <strong>Spara rutinarbetet till sist.</strong> Det ni har gjort många gånger förut bjuder sällan på överraskningar.
@@ -299,6 +295,11 @@
         </li>
       </ul>
       <p>Även Ångra och Återställning blir Uppdateringar, så du kan redigera utan oro.</p>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.statusUtanAttFråga)} target="_blank" rel="noopener">status utan att fråga</a>
+        (på engelska).
+      </p>
     </section>
 
     <section>
@@ -318,6 +319,11 @@
           uppskattning. Ryms inte allt, välj bort eller förenkla det som betyder minst, hellre än att flytta slutet.
         </li>
       </ul>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.statusUtanAttFråga)} target="_blank" rel="noopener">status utan att fråga</a>
+        (på engelska).
+      </p>
     </section>
   </article>
 </div>
@@ -326,6 +332,7 @@
   article {
     max-width: 720px;
   }
+  /* DESIGN.md: Ingress, Prosa-rubrik (h2), Title (h3) and Prosa (p). */
   .ingress {
     margin-top: 16px;
     font-size: 18px;

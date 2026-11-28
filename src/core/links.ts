@@ -33,3 +33,30 @@ export function idFrånSegment(segment: string): string {
   }
   return decoded.split("-")[0] ?? "";
 }
+
+/** The help page's path (an SPA route; the server serves the app there). */
+export const HJÄLP = "/hjalp";
+
+/** The section anchors on the help page, shared by the page and every link into it. */
+export const ANKARE = {
+  middagen: "middagen",
+  läsaDiagrammet: "las-diagrammet",
+  stilla: "stilla",
+  såAnvänderViDen: "sa-anvander-vi-den",
+} as const;
+
+export type Ankare = (typeof ANKARE)[keyof typeof ANKARE];
+
+/** A link to the help page, at a section when one is given. */
+export const hjälpHref = (ankare?: Ankare): string => (ankare ? `${HJÄLP}#${ankare}` : HJÄLP);
+
+/** The element id a URL's hash (`location.hash`, with its "#") names, decoded; null when there is none. */
+export function ankareFrånHash(hash: string): string | null {
+  const rå = hash.replace(/^#/, "");
+  if (!rå) return null;
+  try {
+    return decodeURIComponent(rå);
+  } catch {
+    return rå;
+  }
+}

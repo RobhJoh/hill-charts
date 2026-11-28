@@ -18,8 +18,7 @@
   import { embedTema } from "../lib/embedtema.js";
   import { appetitNästanSlut } from "../lib/datum.js";
   import { lägeFärg } from "../lib/hill.js";
-  import { hjälpHref } from "../lib/hjalp.js";
-  import { projektHref } from "../lib/links.js";
+  import { hjälpHref, projektHref } from "../lib/links.js";
   import { följLive, liveMål, senasteLaddning } from "../lib/live.js";
   import { Avbruten, laddaPersoner, signatur } from "../lib/signatur.svelte.js";
   import { tema } from "../lib/tema.svelte.js";

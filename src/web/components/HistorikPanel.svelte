@@ -1,4 +1,6 @@
 <script lang="ts">
+  import PilBakat from "../ikoner/PilBakat.svelte";
+  import PilVanster from "../ikoner/PilVanster.svelte";
   import { felText } from "../lib/fel.js";
   // The Historik panel: a Projekt's Uppdateringar newest first (consecutive
   // drags merged into one "N drag" row), each with Visa and (on single rows)
@@ -70,7 +72,7 @@
 <section class="historik" aria-label="Historik">
   <div class="topp">
     <h2>Historik</h2>
-    <button class="quiet" onclick={onstäng}>← Scopes</button>
+    <button class="quiet" onclick={onstäng}><PilVanster />Scopes</button>
   </div>
 
   {#if laddar}
@@ -116,7 +118,7 @@
           {/if}
           {#if rad.kanÅngras}
             <button class="quiet" disabled={upptagen} onclick={() => kör(rad.id, () => onångra(rad.id))}>
-              Ångra bara denna
+              <PilBakat />Ångra bara denna
             </button>
           {/if}
         </div>

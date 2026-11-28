@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PilBakat from "../ikoner/PilBakat.svelte";
   import { felText } from "../lib/fel.js";
   import { stiga } from "../lib/rorelse.js";
   // A short-lived notice at the bottom of the screen with one action,
@@ -46,7 +47,7 @@
   {:else}
     <span>{fel || text}</span>
     <span aria-hidden="true">·</span>
-    <button class="quiet" onclick={gör}>{åtgärd}</button>
+    <button class="quiet" onclick={gör}>{#if åtgärd === "Ångra"}<PilBakat />{/if}{åtgärd}</button>
   {/if}
 </div>
 

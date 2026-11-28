@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Klocka from "../ikoner/Klocka.svelte";
+  import PilTillStreckHoger from "../ikoner/PilTillStreckHoger.svelte";
+  import PilTillStreckVanster from "../ikoner/PilTillStreckVanster.svelte";
+  import Plus from "../ikoner/Plus.svelte";
   import { tick } from "svelte";
   import { felText } from "../lib/fel.js";
   import type { Förhandsvisning, HistorikRad, PersonVy, ProjektRad, ProjektVy } from "../../core/index.js";
@@ -272,14 +276,14 @@
         <div class="primära">
           <Mer poster={mer} höger />
           <button aria-pressed={historikÖppen} onclick={() => (historikÖppen ? stängHistorik() : (historikÖppen = true))}>
-            Historik
+            <Klocka />Historik
           </button>
           <button
             class="pr"
             aria-pressed={nyScope}
             aria-controls="ny-scope"
             disabled={!!visning}
-            onclick={() => (nyScope = !nyScope)}>Ny Scope</button
+            onclick={() => (nyScope = !nyScope)}><Plus />Ny Scope</button
           >
         </div>
       </div>
@@ -323,9 +327,9 @@
             {/each}
           </span>
           <button class="pr" disabled={samma} onclick={() => återställ(visning!.rad.id)}>
-            Återställ hit
+            <PilTillStreckVanster />Återställ hit
           </button>
-          <button class="quiet" onclick={() => (visning = null)}>Tillbaka till nu</button>
+          <button class="quiet" onclick={() => (visning = null)}><PilTillStreckHoger />Tillbaka till nu</button>
         </div>
         <div class="chart">
           <HillChart namn={projekt.namn} scopes={visning.vy.scopes} tema={tema.nu} markerade={visning.vy.skiljer} />

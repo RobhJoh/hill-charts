@@ -8,6 +8,8 @@
   // blurred backdrop, centred on desktop and as a bottom sheet on phone, so it
   // never runs off a narrow screen. Escape and a click outside close it; focus
   // goes to the embed field on open and back to "Bädda in" on close.
+  import Kod from "../ikoner/Kod.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
   import { utanförRutan } from "../lib/popover.js";
 
   // With knapp={false} the page's Mer menu calls öppna() (Q5 a); closing then
@@ -83,7 +85,7 @@
 </script>
 
 {#if knapp}
-  <button class="quiet" aria-haspopup="dialog" aria-expanded={öppen} bind:this={knappEl} onclick={öppna}>Bädda in</button>
+  <button class="quiet" aria-haspopup="dialog" aria-expanded={öppen} bind:this={knappEl} onclick={öppna}><Kod />Bädda in</button>
 {/if}
 <!-- Escape is handled by the dialog itself (cancel, then close); the click handler is only for the backdrop. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -107,7 +109,7 @@
       >
     </span>
   </div>
-  <button class="quiet stäng" onclick={() => dialog?.close()}>Stäng</button>
+  <button class="quiet stäng" onclick={() => dialog?.close()}><Kryss />Stäng</button>
 </dialog>
 
 <style>

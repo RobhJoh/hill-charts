@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Bock from "../ikoner/Bock.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Lank from "../ikoner/Lank.svelte";
   // "Kopiera länk": copies the clean canonical URL (current name, no query
   // string). Where the clipboard is unavailable (e.g. inside some iframes) the
   // URL is shown selected instead, for copying by hand.
@@ -32,13 +35,13 @@
       onfocus={(e) => e.currentTarget.select()}
       {@attach (el) => el.select()}
     />
-    <button class="quiet" onclick={() => (läge = "vila")}>Stäng</button>
+    <button class="quiet" onclick={() => (läge = "vila")}><Kryss />Stäng</button>
   </span>
 {:else if !knapp}
   <span class="kvitto" role="status">{#if läge === "kopierad"}<span class="kvittens">Länken är kopierad</span>{/if}</span>
 {:else}
   <button class="quiet" onclick={kopiera} aria-live="polite">
-    {#if läge === "kopierad"}<span class="kvittens">Kopierad</span>{:else}Kopiera länk{/if}
+    {#if läge === "kopierad"}<Bock handelse /><span class="kvittens">Kopierad</span>{:else}<Lank />Kopiera länk{/if}
   </button>
 {/if}
 

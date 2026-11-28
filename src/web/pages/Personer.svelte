@@ -1,4 +1,11 @@
 <script lang="ts">
+  import Bock from "../ikoner/Bock.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Papperskorg from "../ikoner/Papperskorg.svelte";
+  import Penna from "../ikoner/Penna.svelte";
+  import PilHoger from "../ikoner/PilHoger.svelte";
+  import PilMoturs from "../ikoner/PilMoturs.svelte";
+  import Plus from "../ikoner/Plus.svelte";
   import { felText } from "../lib/fel.js";
   // Inställningar › Personer: everyone who can sign edits and own Scopes.
   // Add, rename, remove (handover of their Scopes in Projekt not Avslutat),
@@ -153,13 +160,13 @@
       <span class="cap">Lägg till en Person</span>
       <input bind:value={namn} maxlength="200" required placeholder="Namn" oninput={() => (inaktivTräff = undefined)} />
     </label>
-    <button class="pr" disabled={busy}>Lägg till</button>
+    <button class="pr" disabled={busy}><Plus />Lägg till</button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if inaktivTräff}
       {@const träff = inaktivTräff}
       <p class="offer" role="alert">
         {träff.namn} finns redan men är inaktiv.
-        <button type="button" disabled={busy} onclick={() => återaktivera(träff)}>Återaktivera {träff.namn}</button>
+        <button type="button" disabled={busy} onclick={() => återaktivera(träff)}><PilMoturs />Återaktivera {träff.namn}</button>
       </p>
     {/if}
   </form>
@@ -187,8 +194,8 @@
           {#if byterNamn === p.id}
             <form class="rad" onsubmit={(e) => sparaNamn(e, p)}>
               <input bind:value={nyttNamn} maxlength="200" required aria-label="Nytt namn för {p.namn}" />
-              <button class="pr" disabled={busy}>Spara</button>
-              <button type="button" class="quiet" onclick={() => (byterNamn = undefined)}>Avbryt</button>
+              <button class="pr" disabled={busy}><Bock />Spara</button>
+              <button type="button" class="quiet" onclick={() => (byterNamn = undefined)}><Kryss />Avbryt</button>
             </form>
           {:else}
             {@const rad = last[p.id]}
@@ -208,7 +215,7 @@
                     <MiniHill scopes={rad.lägen} tema={tema.nu} width={180} height={40} topp />
                   </span>
                 {/if}
-                <span class="pil">Stjärnkarta →</span>
+                <span class="pil">Stjärnkarta <PilHoger /></span>
               </a>
             {:else}
               <span class="namn">
@@ -219,10 +226,10 @@
             {/if}
             <span class="actions">
               {#if p.aktiv}
-                <button type="button" class="quiet" onclick={() => börjaByta(p)}>Byt namn</button>
-                <button type="button" class="quiet" onclick={() => börjaTaBort(p)}>Ta bort</button>
+                <button type="button" class="quiet" onclick={() => börjaByta(p)}><Penna />Byt namn</button>
+                <button type="button" class="quiet" onclick={() => börjaTaBort(p)}><Papperskorg />Ta bort</button>
               {:else}
-                <button type="button" class="quiet" disabled={busy} onclick={() => återaktivera(p)}>Återaktivera</button>
+                <button type="button" class="quiet" disabled={busy} onclick={() => återaktivera(p)}><PilMoturs />Återaktivera</button>
               {/if}
             </span>
           {/if}
@@ -239,8 +246,8 @@
                   {#each aktiva.filter((x) => x.id !== p.id) as x (x.id)}<option value={x.id}>{x.namn}</option>{/each}
                 </select>
               </label>
-              <button class="pr" disabled={busy || !nyÄgare}>Ta bort {p.namn}</button>
-              <button type="button" class="quiet" onclick={() => (tarBort = undefined)}>Avbryt</button>
+              <button class="pr" disabled={busy || !nyÄgare}><Papperskorg />Ta bort {p.namn}</button>
+              <button type="button" class="quiet" onclick={() => (tarBort = undefined)}><Kryss />Avbryt</button>
             </form>
           {/if}
         </li>
@@ -338,6 +345,9 @@
     text-underline-offset: 3px;
   }
   .pil {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 14px;
     color: var(--mid);
     white-space: nowrap;

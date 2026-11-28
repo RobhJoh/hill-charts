@@ -34,14 +34,6 @@ export function sjunka(_node: Element, { duration = 140 }: { duration?: number }
   };
 }
 
-/** The theme icon turns a quarter as it swaps (moon for sun). */
-export function vrid(_node: Element, { duration = 300 }: { duration?: number } = {}): TransitionConfig {
-  return {
-    duration: minskadRörelse() ? 0 : duration,
-    easing: utEase,
-    css: (t, u) => `opacity: ${t}; transform: rotate(${-90 * u}deg)`,
-  };
-}
 
 /** A bottom layer (toast, Signatur strip) rises 8px into place as it fades in. */
 export function stiga(_node: Element, { duration = 220 }: { duration?: number } = {}): TransitionConfig {

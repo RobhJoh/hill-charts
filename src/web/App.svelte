@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { sjunka, vrid } from "./lib/rorelse.js";
+  import { sjunka } from "./lib/rorelse.js";
   import { router, startaRouter } from "./lib/router.svelte.js";
   import Start from "./pages/Start.svelte";
   import Funktionsomrade from "./pages/Funktionsomrade.svelte";
@@ -13,12 +13,18 @@
   import Embed from "./pages/Embed.svelte";
   import VemStrip from "./components/VemStrip.svelte";
   import Marke from "./components/Marke.svelte";
+  import Mane from "./ikoner/Mane.svelte";
+  import Sol from "./ikoner/Sol.svelte";
+  import Kugge from "./ikoner/Kugge.svelte";
+  import ChevronNed from "./ikoner/ChevronNed.svelte";
   import { laddaPersoner, signatur } from "./lib/signatur.svelte.js";
   import { tema } from "./lib/tema.svelte.js";
   import { initialer } from "./lib/initialer.js";
   import { stängVidKlickUtanför } from "./lib/popover.js";
 
   const route = $derived(router.route);
+  // The theme icon plays its entrance only after the toggle is used, not on page load.
+  let temaBytt = $state(false);
 
   // Back/forward, internal links and a direct load's hash, once mounted.
   $effect(() => startaRouter());
@@ -100,9 +106,7 @@
           onclick={() => (menyÖppen ? stängMeny() : (menyÖppen = true))}
         >
           <span class="bubbla" aria-hidden="true">{initialer(signatur.person.namn)}</span>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d={menyÖppen ? "M2.5 7.5 6 4l3.5 3.5" : "M2.5 4.5 6 8l3.5-3.5"} />
-          </svg>
+          <ChevronNed storlek={16} />
         </button>
         {#if menyÖppen}
           <div transition:sjunka class="panel" id="signaturmeny" bind:this={menyPanel}>
@@ -150,19 +154,17 @@
     <button
       class="quiet tema"
       class:bred={!!signatur.person}
-      onclick={() => tema.växla()}
+      onclick={() => {
+        temaBytt = true;
+        tema.växla();
+      }}
       aria-label={tema.nu === "natt" ? "Byt till ljust tema (dag)" : "Byt till mörkt tema (natt)"}
       title={tema.nu === "natt" ? "Natt" : "Dag"}
     >
       {#if tema.nu === "natt"}
-        <svg in:vrid width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-          <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" />
-        </svg>
+        <Mane storlek={24} handelse={temaBytt} />
       {:else}
-        <svg in:vrid width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-        </svg>
+        <Sol storlek={24} handelse={temaBytt} />
       {/if}
     </button>
     <!-- Hjälp: what a Hill chart is and how it is used. -->
@@ -187,10 +189,7 @@
       aria-current={route.sida === "personer" ? "page" : undefined}
     >
       <!-- A cog with teeth, not rays: it must not read as the sun of the theme toggle. -->
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-        <path d="M19.19 9.54L21.8 10.01L21.8 13.99L19.19 14.46L18.83 15.34L20.33 17.53L17.53 20.33L15.34 18.83L14.46 19.19L13.99 21.8L10.01 21.8L9.54 19.19L8.66 18.83L6.47 20.33L3.67 17.53L5.17 15.34L4.81 14.46L2.2 13.99L2.2 10.01L4.81 9.54L5.17 8.66L3.67 6.47L6.47 3.67L8.66 5.17L9.54 4.81L10.01 2.2L13.99 2.2L14.46 4.81L15.34 5.17L17.53 3.67L20.33 6.47L18.83 8.66Z" />
-        <circle cx="12" cy="12" r="3.2" />
-      </svg>
+      <Kugge storlek={24} />
     </a>
   </div>
 </header>

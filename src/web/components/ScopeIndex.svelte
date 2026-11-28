@@ -1,4 +1,9 @@
 <script lang="ts">
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Papperskorg from "../ikoner/Papperskorg.svelte";
+  import Penna from "../ikoner/Penna.svelte";
+  import PersonByt from "../ikoner/PersonByt.svelte";
+  import Plus from "../ikoner/Plus.svelte";
   import { tick, untrack } from "svelte";
   import { felText } from "../lib/fel.js";
   // The Scope index beside the Hill chart: Namn, Ägare and Läge, highest Läge
@@ -158,8 +163,8 @@
         <p class="meta">Lägg till Personer under <a href="/installningar/personer">Inställningar</a> först.</p>
       {/if}
       <div class="knappar">
-        <button class="pr" disabled={upptagen || !nyNamn.trim() || !nyÄgare}>Lägg till</button>
-        <button type="button" onclick={stängNy}>Avbryt</button>
+        <button class="pr" disabled={upptagen || !nyNamn.trim() || !nyÄgare}><Plus />Lägg till</button>
+        <button type="button" onclick={stängNy}><Kryss />Avbryt</button>
       </div>
     </form>
   {/if}
@@ -231,7 +236,7 @@
               <td></td>
               <td colspan="3">
                 {#if byterNamn === s.id}
-                  <button class="quiet" onclick={() => (byterNamn = null)}>Avbryt</button>
+                  <button class="quiet" onclick={() => (byterNamn = null)}><Kryss />Avbryt</button>
                 {:else if byterÄgare === s.id}
                   <select
                     value={s.ägare.id}
@@ -246,12 +251,12 @@
                     {/if}
                     {#each aktiva as p (p.id)}<option value={p.id}>{p.namn}</option>{/each}
                   </select>
-                  <button class="quiet" onclick={() => (byterÄgare = null)}>Avbryt</button>
+                  <button class="quiet" onclick={() => (byterÄgare = null)}><Kryss />Avbryt</button>
                 {:else}
-                  <button class="quiet" onclick={() => börjaByta(s)} aria-label="Byt namn på {s.namn}">Byt namn</button>
-                  <button class="quiet" onclick={() => börjaBytaÄgare(s)} aria-label="Byt Ägare för {s.namn}">Byt Ägare</button>
+                  <button class="quiet" onclick={() => börjaByta(s)} aria-label="Byt namn på {s.namn}"><Penna />Byt namn</button>
+                  <button class="quiet" onclick={() => börjaBytaÄgare(s)} aria-label="Byt Ägare för {s.namn}"><PersonByt />Byt Ägare</button>
                   <button class="quiet" onclick={() => kör(() => ontabort(s.id))} aria-label="Ta bort {s.namn}">
-                    Ta bort
+                    <Papperskorg />Ta bort
                   </button>
                 {/if}
               </td>

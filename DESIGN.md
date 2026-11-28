@@ -195,7 +195,7 @@ Tokens bor i `src/web/app.css` som CSS-variabler (`--bg`, `--tx`, `--red` osv.).
 - **Accenttext** (natt `#ff8a5c`, dag `#b0401a`; i dag `#ff7a66` / `#b8381f`): Accent som text mot bakgrund: "Ingen rörelse på 26 dagar", "26 d", Över tid, felmeddelanden, ✦ före vald Scopes namn.
 
 ### Secondary
-- **Klar, ljusblå** (natt `#8fc7ff`, dag `#2f6fb8`; ny): Bara ✦ framför ett **Avslutat Projekt** i listor (Funktionsområdets "Avslutade", Projektsidans sidomeny). Kontrast natt 10,6:1, dag 4,6:1 mot `--bg`. Används aldrig för text, knappar eller stjärnor på kullen.
+- **Klar, ljusblå** (natt `#8fc7ff`, dag `#2f6fb8`; ny): Bara ✦ framför ett **Avslutat Projekt** i listor (Funktionsområdets "Avslutade", Projektsidans sidomeny), och i Genomgångsfältet även framför ett nyligen **Avslutat Funktionsområde**. Kontrast natt 10,6:1, dag 4,6:1 mot `--bg`. Används aldrig för text, knappar eller stjärnor på kullen.
 
 ### Neutral
 - **Natthimmel** (`--bg` natt `#081026`, dag `#eef2f9`): Sidans bakgrund och sidhuvudet.
@@ -221,7 +221,7 @@ Scopets färg räknas fram ur Läge och lagras aldrig. Varm uppför, guld vid kr
 
 **Form-före-färg-regeln.** Accenten och rampens uppförsfärger ligger nära varandra. Vald och stilla skiljs därför från stjärnorna med form: ✦ och heldragen ring för vald, streckad ring med mörk halo för stilla. Lägg aldrig till ett nytt tillstånd som bara skiljer sig i kulör.
 
-**Klar-regeln.** Ljusblå ✦ betyder Avslutat Projekt och bara det. Den står i listor och grannlistor, och medvetet även före rubriken (h1) på ett Avslutat Projekts sida så att statusen syns tydligt (#62, ägarens not till Q8). Avslutade Projekt visas aldrig som stjärnor på Stjärnkartan.
+**Klar-regeln.** Ljusblå ✦ betyder Avslutat Projekt och bara det. Den står i listor och grannlistor, och medvetet även före rubriken (h1) på ett Avslutat Projekts sida så att statusen syns tydligt (#62, ägarens not till Q8). Enda utvidgningen är Genomgångsfältet: där får en nyligen Avslutad granne ✦ och ordet "Avslutat" i full kontrast, vare sig grannen är ett Projekt eller ett Funktionsområde (#96). Avslutade Projekt visas aldrig som stjärnor på Stjärnkartan.
 
 ## Typography
 

@@ -4,7 +4,7 @@
   // Fetched once when mounted (App remounts the page on every route change);
   // not updated live. Links are plain internal links, so the router and the
   // browser history handle them. Never shown in the Notion embed.
-  import type { GenomgångPlats, GenomgångVy } from "../../core/index.js";
+  import type { GenomgångPlats, GenomgångSteg, GenomgångVy } from "../../core/index.js";
   import { api } from "../lib/api.js";
   import { platsText, stegHref } from "../lib/genomgang.js";
   import PilHoger from "../ikoner/PilHoger.svelte";
@@ -33,13 +33,20 @@
   });
 </script>
 
+<!-- A neighbour's name; a recently Avslutat one gets the light blue ✦ and the
+     word "Avslutat" in full contrast (DESIGN.md's Klar-regeln). -->
+{#snippet granne(s: GenomgångSteg)}
+  {#if s.avslutat}<span class="klar" aria-hidden="true">✦</span>{/if}<span class="namn">{s.namn}</span>{#if s.avslutat}
+    <span class="avslutat">Avslutat</span>{/if}
+{/snippet}
+
 {#if g}
   <Piltangenter {g} />
   <nav class="genomgang" aria-label="Genomgång">
     {#if g.föregående}
       <a class="steg före" href={stegHref(g.föregående)}>
         <PilVanster storlek={18} />
-        <span class="text"><span class="riktning">Föregående:</span> <span class="namn">{g.föregående.namn}</span></span>
+        <span class="text"><span class="riktning">Föregående:</span> {@render granne(g.föregående)}</span>
       </a>
     {:else}
       <button type="button" class="steg före" disabled>
@@ -50,7 +57,7 @@
     <span class="plats">{platsText(g)}</span>
     {#if g.nästa}
       <a class="steg nästa" href={stegHref(g.nästa)}>
-        <span class="text"><span class="riktning">Nästa:</span> <span class="namn">{g.nästa.namn}</span></span>
+        <span class="text"><span class="riktning">Nästa:</span> {@render granne(g.nästa)}</span>
         <PilHoger storlek={18} />
       </a>
     {:else}
@@ -106,6 +113,13 @@
   }
   .namn {
     font-weight: 600;
+  }
+  .klar {
+    color: var(--klar);
+    margin-right: 0.25em;
+  }
+  .avslutat {
+    color: var(--tx);
   }
   button.steg:disabled {
     color: var(--dim);

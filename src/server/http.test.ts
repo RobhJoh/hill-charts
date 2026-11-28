@@ -222,6 +222,22 @@ describe("Stilla-gräns", () => {
     const { api } = await start();
     expect(await api("GET", "/api/installningar/stilla")).toMatchObject({ status: 200, body: { dagar: 6, ändrad: null } });
   });
+
+  it("changes it signed, rejects a bad value or a missing Signatur, and serves the new value", async () => {
+    const { api, apiAs, vem } = await start();
+    const ändrad = await api("PUT", "/api/installningar/stilla", { dagar: 10 });
+    expect(ändrad).toMatchObject({ status: 200, body: { dagar: 10, ändrad: { vem, tid: "2026-11-24T10:00:00.000Z" } } });
+    expect((await api("PUT", "/api/installningar/stilla", { dagar: 0 })).status).toBe(400);
+    expect((await apiAs(null, "PUT", "/api/installningar/stilla", { dagar: 7 })).status).toBe(403);
+    expect((await api("GET", "/api/installningar/stilla")).body).toMatchObject({ dagar: 10 });
+  });
+
+  it("serves the SPA at /installningar/stilla", async () => {
+    const { base } = await start();
+    const res = await fetch(base + "/installningar/stilla");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("<title>Apogee</title>");
+  });
 });
 
 describe("Hämta från Notion", () => {

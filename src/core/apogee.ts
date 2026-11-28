@@ -13,6 +13,7 @@ import { struktur } from "./apogee/struktur.js";
 
 export type { GenomgångPlats, GenomgångSteg, GenomgångVy } from "./apogee/genomgang.js";
 export type { StillaGränsVy } from "./apogee/installningar.js";
+export { STILLA_GRÄNS_MAX, STILLA_GRÄNS_MIN } from "./apogee/installningar.js";
 export type { ApogeeDeps, Skrivkö } from "./apogee/karna.js";
 export type { SynkStatus } from "./apogee/notion.js";
 export type { Mål } from "./apogee/projektfalt.js";

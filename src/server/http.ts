@@ -165,6 +165,10 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     }
     if (resource === "installningar" && id === "stilla") {
       if (method === "GET") return { status: 200, body: await apogee.stillaGräns() };
+      if (method === "PUT") {
+        const dagar = number((await readJson(req)).dagar);
+        return { status: 200, body: await serialize(() => apogee.ändraStillaGräns(dagar, vem)) };
+      }
     }
     if (method === "GET" && resource === "utan-funktionsomrade" && id === undefined) {
       return { status: 200, body: await apogee.utanFunktionsområde() };

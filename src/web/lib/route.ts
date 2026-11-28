@@ -9,6 +9,7 @@ export type Route =
   | { sida: "projekt"; id: string }
   | { sida: "embed"; id: string }
   | { sida: "personer" }
+  | { sida: "stilla" }
   | { sida: "person"; id: string }
   | { sida: "mina" }
   | { sida: "hjälp" }
@@ -24,9 +25,10 @@ export function parse(pathname: string): Route {
   if (ärUtanFunktionsområde(parts)) return { sida: "utan-funktionsområde" };
   if (parts.length === 1 && parts[0] === "mina") return { sida: "mina" };
   if (parts.length === 1 && parts[0] === "hjalp") return { sida: "hjälp" };
-  // Inställningar holds only Personer in v1.
+  // Inställningar: Personer (also its bare path) and the Stilla-gräns.
   if (parts[0] === "installningar" && (parts.length === 1 || (parts.length === 2 && parts[1] === "personer"))) {
     return { sida: "personer" };
   }
+  if (parts.length === 2 && parts[0] === "installningar" && parts[1] === "stilla") return { sida: "stilla" };
   return { sida: "saknas" };
 }

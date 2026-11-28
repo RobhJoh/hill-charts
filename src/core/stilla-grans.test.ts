@@ -47,3 +47,44 @@ describe("Stilla-gräns", () => {
     void projekt;
   });
 });
+
+describe("ändraStillaGräns", () => {
+  it("saves whole days with the Signatur and time, and Stilla follows at once", async () => {
+    const { apogee, erik, senare, scope, stilla, klocka } = await setup();
+    await scope("Prislista");
+    senare(8 * DAG);
+    expect(await stilla()).toEqual([true]);
+    const vy = await apogee.ändraStillaGräns(10, erik);
+    expect(vy).toEqual({ dagar: 10, ändrad: { vem: erik, tid: klocka().toISOString() } });
+    expect(await apogee.stillaGräns()).toEqual(vy);
+    expect(await stilla()).toEqual([false]);
+    senare(2 * DAG + 1);
+    expect(await stilla()).toEqual([true]);
+  });
+
+  it("keeps the Stilla-gräns across a restart of the same storage", async () => {
+    const storage = createMemoryStorage();
+    const { apogee, anna } = await setup(storage);
+    await apogee.ändraStillaGräns(9, anna);
+    const igen = createApogee({ storage, now: () => new Date(), newId: () => "x" });
+    expect((await igen.stillaGräns()).dagar).toBe(9);
+  });
+
+  it("accepts 1 and 90, and rejects 0, 91, part days and non-numbers", async () => {
+    const { apogee, anna } = await setup();
+    expect((await apogee.ändraStillaGräns(1, anna)).dagar).toBe(1);
+    expect((await apogee.ändraStillaGräns(90, anna)).dagar).toBe(90);
+    for (const fel of [0, 91, 2.5, -3, Number.NaN]) {
+      await expect(apogee.ändraStillaGräns(fel, anna)).rejects.toMatchObject({ code: "ogiltig" });
+    }
+    expect((await apogee.stillaGräns()).dagar).toBe(90);
+  });
+
+  it("requires an active Signatur", async () => {
+    const { apogee, anna, erik } = await setup();
+    await expect(apogee.ändraStillaGräns(10, null)).rejects.toMatchObject({ code: "signatur" });
+    await apogee.removePerson(erik, anna, anna);
+    await expect(apogee.ändraStillaGräns(10, erik)).rejects.toMatchObject({ code: "signatur" });
+    expect(await apogee.stillaGräns()).toEqual({ dagar: 6, ändrad: null });
+  });
+});

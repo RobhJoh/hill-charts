@@ -6,6 +6,7 @@
   import UtanFunktionsomrade from "./pages/UtanFunktionsomrade.svelte";
   import Projekt from "./pages/Projekt.svelte";
   import Personer from "./pages/Personer.svelte";
+  import Stilla from "./pages/Stilla.svelte";
   import Stjarnkarta from "./pages/Stjarnkarta.svelte";
   import Mina from "./pages/Mina.svelte";
   import { hjälpHref, personHref } from "./lib/links.js";
@@ -194,7 +195,7 @@
       href="/installningar/personer"
       title="Inställningar"
       aria-label="Inställningar"
-      aria-current={route.sida === "personer" ? "page" : undefined}
+      aria-current={route.sida === "personer" || route.sida === "stilla" ? "page" : undefined}
     >
       <!-- A cog with teeth, not rays: it must not read as the sun of the theme toggle. -->
       <Kugge storlek={24} />
@@ -213,6 +214,8 @@
     {#key route.id}<Projekt id={route.id} />{/key}
   {:else if route.sida === "personer"}
     <Personer />
+  {:else if route.sida === "stilla"}
+    <Stilla />
   {:else if route.sida === "person"}
     {#key route.id}<Stjarnkarta id={route.id} />{/key}
   {:else if route.sida === "mina"}

@@ -1,4 +1,4 @@
-export { createApogee } from "./apogee.js";
+export { createApogee, STILLA_GRÄNS_MAX, STILLA_GRÄNS_MIN } from "./apogee.js";
 export { PERSON_HÄNDELSE_TYP, UPPDATERING_TYP } from "./typer.js";
 export type { UppdateringTyp } from "./typer.js";
 export { diagramEfter, lika, nuvarande, senastFlyttad, tillämpa, SCOPE_FÄLT } from "./diagram.js";

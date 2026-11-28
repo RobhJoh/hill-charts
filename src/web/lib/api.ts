@@ -65,6 +65,9 @@ export const api = {
   listPersoner: () => call<PersonVy[]>("GET", "/personer"),
   /** The Stilla-gräns for all of Apogee, and who changed it last. */
   stillaGräns: () => call<StillaGränsVy>("GET", "/installningar/stilla"),
+  /** Sets the Stilla-gräns: whole days 1–90, signed. */
+  ändraStillaGräns: (dagar: number, vem: string) =>
+    call<StillaGränsVy>("PUT", "/installningar/stilla", { dagar }, vem),
 
   /** `vem` is null only when adding the first Person to an empty list. */
   createPerson: (namn: string, vem: string | null) => call<PersonVy>("POST", "/personer", { namn }, vem),

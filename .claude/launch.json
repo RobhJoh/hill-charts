@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "apogee-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--env-file=.env", "scripts/dev.mjs"],
+      "env": { "VITE_PORT": "5174", "API_PORT": "3011" },
+      "port": 5174
+    }
+  ]
+}

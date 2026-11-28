@@ -1,5 +1,6 @@
 <script lang="ts">
   import { felText } from "../lib/fel.js";
+  import { stiga } from "../lib/rorelse.js";
   // A short-lived notice at the bottom of the screen with one action,
   // e.g. "Scope borttagen · Ångra". Closes itself after `ms`. With `kvittens`,
   // a done action first says so (e.g. "Ångrat") for a second, then closes.
@@ -39,7 +40,7 @@
   }
 </script>
 
-<div class="toast" role="status">
+<div class="toast" role="status" transition:stiga|global>
   {#if klar}
     <span>{kvittens}</span>
   {:else}

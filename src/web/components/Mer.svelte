@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+  import { sjunka } from "../lib/rorelse.js";
   // "Mer" by the page heading (Q5 a, Q18 b): the rare actions behind one
   // button. Opens a menu; arrow keys move, Esc and a click outside close it.
   import { menyFokus } from "../lib/mer.js";
@@ -101,7 +102,7 @@
     Mer <span class="pil" aria-hidden="true">▾</span>
   </button>
   {#if öppen}
-    <div bind:this={meny} id="{uid}-meny" class="meny" class:höger style:translate={skjut ? `${skjut}px 0` : undefined} role="menu" aria-label="Fler handlingar" tabindex="-1" onkeydown={tangent}>
+    <div transition:sjunka bind:this={meny} id="{uid}-meny" class="meny" class:höger style:translate={skjut ? `${skjut}px 0` : undefined} role="menu" aria-label="Fler handlingar" tabindex="-1" onkeydown={tangent}>
       {#each poster as post, i (post.text)}
         {#if post.avdelare}<hr />{/if}
         {#if post.grupp}<div class="grupp" aria-hidden="true">{post.grupp}</div>{/if}

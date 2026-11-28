@@ -30,7 +30,9 @@
   <div class="cells" class:stor>
     {#each delar.pågående as p (p.id)}
       <a class="cell" href={projektHref(p)}>
-        <MiniHill scopes={p.scopes} tema={tema.nu} width={stor ? 270 : 180} height={stor ? 75 : 50} />
+        <span class="rymd"
+          ><MiniHill scopes={p.scopes} tema={tema.nu} width={stor ? 270 : 180} height={stor ? 75 : 50} himmel /></span
+        >
         <b>{p.namn}</b>
         <span class="meta">{STATUS_ORD[p.status]}<NotionStatus status={p.notionStatus} före=" · " /></span>
         <span class="meta">
@@ -84,8 +86,25 @@
     max-width: 100%;
     height: auto;
   }
+  /* Each cell is a small window on the sky: a soft glow rises from the horizon
+     under the orbit, and the orbit brightens when the cell is pointed at. */
+  .rymd {
+    display: block;
+    margin: -4px -6px 8px;
+    padding: 4px 6px 2px;
+    background: radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in oklab, var(--orbit) 14%, transparent), transparent 75%);
+  }
+  .rymd :global(.bana) {
+    transition:
+      stroke 0.25s ease-out,
+      opacity 0.25s ease-out;
+  }
   .cell:hover {
     background: var(--sel);
+  }
+  .cell:hover .rymd :global(.bana) {
+    stroke: var(--mid);
+    opacity: 1;
   }
   .cell b {
     display: block;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { stiga } from "../lib/rorelse.js";
   // The non-modal "Vem?" strip: shown while an edit is held for a Signatur.
   // It says what waits and why; Avbryt throws the held edit away (a held
   // star glides back). No adding Personer from here; the edit runs once a
@@ -47,7 +48,7 @@
 <p class="sr" role="status" aria-live="polite">{signatur.frågar ? `${fråga} ${VÄNTAR}` : ""}</p>
 
 {#if signatur.frågar}
-  <form class="strip" onsubmit={spara} aria-label="Välj signatur">
+  <form class="strip" transition:stiga onsubmit={spara} aria-label="Välj signatur">
     {#if signatur.aktiva.length === 0}
       <span>
         Det finns inga Personer än. <a href="/installningar/personer">Lägg till dig under Inställningar</a>

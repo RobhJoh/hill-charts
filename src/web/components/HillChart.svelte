@@ -24,6 +24,9 @@
     lägeFrånX,
     lägeFärg,
     placeraEtiketter,
+    placeraMedFäst,
+    fästEtikett,
+    type Fäst,
     punkt,
     radie,
     riktigaPixlar,
@@ -48,7 +51,6 @@
     kompakt = false,
     märken = {},
     dimmade = [],
-    pulsVidSpar = false,
     väntar = null,
     puls = null,
     rörda = [],
@@ -79,11 +81,9 @@
     märken?: Record<string, string>;
     /** Scopes drawn dimmed (the Stjärnkarta's Avslutade Projekt). */
     dimmade?: string[];
-    /** Blink a star lightly the moment it is dropped, not only glint at the crest or 100 (the Stjärnkarta). */
-    pulsVidSpar?: boolean;
     /** The star whose move is held for a Signatur: dashed ring until it is saved. */
     väntar?: string | null;
-    /** A star whose glow pulses once (a saved move's receipt): the same glint as `pulsVidSpar`. */
+    /** A star whose glow pulses once (a saved move's receipt, e.g. the embed's). */
     puls?: string | null;
     /** Scopes just moved by someone else (live sync): they glide to their new Läge and glow once. */
     rörda?: string[];
@@ -129,7 +129,38 @@
           })),
   );
 
-  const telefonen = $derived(telefon ? telefonDiagram(boxBredd, etikettStjärnor) : null);
+  /**
+   * While a star moves (drag or keys, until its write is done) the real-pixel
+   * box keeps the size it had when the move began: labels are placed inside
+   * it, so the page never jumps as a label passes the crest. It resizes once
+   * the move is over.
+   */
+  let frusenRuta = $state<Ruta | null>(null);
+  const flyttar = $derived(Object.keys(pågående).length > 0);
+
+  const telefonen = $derived(
+    !telefon
+      ? null
+      : frusenRuta
+        ? { ruta: frusenRuta, etiketter: placeraEtiketter(etikettStjärnor, frusenRuta) }
+        : telefonDiagram(boxBredd, etikettStjärnor),
+  );
+
+  /** The moved star's label, held at its offset from the star while it moves. */
+  let fäst = $state<Fäst | null>(null);
+
+  /** Holds the box and the star's label as they are now; called as a move begins, before its first new Läge. */
+  function frys(s: ScopeVy) {
+    if (!frusenRuta && telefonen) frusenRuta = telefonen.ruta;
+    const e = placerade.get(s.id);
+    if (!fäst && e) fäst = fästEtikett(e, visatLäge(s), ruta);
+  }
+  $effect.pre(() => {
+    if (!flyttar) {
+      frusenRuta = null;
+      fäst = null;
+    }
+  });
 
   const ruta: Ruta = $derived(
     kompakt ? kompaktRuta(Math.max(boxBredd, 120), Math.max(boxHöjd, 80)) : (telefonen?.ruta ?? RUTA),
@@ -184,7 +215,14 @@
     // Labels keep clear of the Stilla notes and their leaders.
     const hinder: Hinder[] = [...noter.values()].flatMap((n) => n.hinder);
     let lista: Etikett[];
-    if (telefonen) lista = telefonen.etiketter;
+    if (fäst && etikettStjärnor.some((e) => e.id === fäst!.id)) {
+      // A star is moving: its label stays put beside it, the rest make room (no jumps).
+      const f = fäst;
+      const valda = valt ? [valt] : [];
+      lista = placeraMedFäst(etikettStjärnor, ruta, f, hinder, (st, b, h) =>
+        etiketter === "plats" ? etiketterSomFår(st, b, h, valda) : placeraEtiketter(st, b, h),
+      );
+    } else if (telefonen) lista = telefonen.etiketter;
     else if (etiketter === "plats") {
       // Pointing at a Scope only moves labels when its own would be left out.
       const valda = valt ? [valt] : [];
@@ -202,7 +240,7 @@
     return lägeFrånX(p.x, ruta);
   }
 
-  /** A short glint on a star whose drop crossed the crest or landed on 100 (or any saved drop, with `pulsVidSpar`). */
+  /** A short glint on a star whose drop crossed the crest or landed on 100. */
   let glimt = $state<{ id: string; sort: "krön" | "mål" | "puls"; n: number } | null>(null);
   let glimtTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -212,13 +250,13 @@
     glimtTimer = setTimeout(() => (glimt = null), 900);
   }
 
-  /** Saved: the crest or 100 still glints (the release already blinked, with `pulsVidSpar`). */
+  /** Saved: the crest or 100 still glints (the release already twinkled). */
   function glimta(id: string, från: number, till: number) {
     const sort = glimtVidSpar(från, till, false);
     if (sort) tänd(id, sort);
   }
 
-  /** The moment of release (`pulsVidSpar`): the star blinks lightly, before the write is done. */
+  /** The moment of release, on every chart: the star twinkles softly, before the write is done. */
   let blink = $state<{ id: string; n: number } | null>(null);
   let blinkTimer: ReturnType<typeof setTimeout> | undefined;
   function blinka(id: string) {
@@ -227,7 +265,7 @@
     blinkTimer = setTimeout(() => (blink = null), 3000);
   }
 
-  // A receipt from outside (the embed's saved move): the same pulse as `pulsVidSpar`.
+  // A receipt from outside (the embed's saved move).
   $effect(() => {
     if (puls) tänd(puls, "puls");
   });
@@ -250,7 +288,7 @@
       return;
     }
     skickas.add(s.id);
-    if (pulsVidSpar) blinka(s.id);
+    blinka(s.id);
     try {
       await onflytta(s.id, läge);
       glimta(s.id, s.läge, läge);
@@ -271,6 +309,7 @@
     if (!onflytta || event.button !== 0) return;
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
     draget = { id: s.id, pekare: event.pointerId };
+    frys(s);
     pågående[s.id] = visatLäge(s);
     event.preventDefault();
   }
@@ -316,6 +355,7 @@
     if (nytt === undefined) return;
     event.preventDefault();
     onvälj?.(s.id);
+    frys(s);
     pågående[s.id] = Math.min(100, Math.max(0, nytt));
     // A pause in key presses is a drop, so holding an arrow writes one Uppdatering.
     clearTimeout(tangentTimer);
@@ -610,7 +650,7 @@
       opacity: 0;
     }
   }
-  /* A drop on the Stjärnkarta twinkles like a star in the sky: a faint, wide
+  /* A drop (Projekt page, Stjärnkarta) twinkles like a star in the sky: a faint, wide
      white haze swells and fades, and the core whitens a little. Soft in and out. */
   .blink,
   .blinkglöd {

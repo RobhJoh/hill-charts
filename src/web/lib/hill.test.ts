@@ -4,6 +4,8 @@ import { glimtVidSpar } from "./hill.js";
 import {
   etikettText,
   etiketterSomFår,
+  fästEtikett,
+  placeraMedFäst,
   höjdpunkt,
   kompaktRuta,
   lägeFärg,
@@ -426,5 +428,31 @@ describe("a saved drop's glint on the Stjärnkarta (#67)", () => {
   it("marks only the high points otherwise", () => {
     expect(glimtVidSpar(20, 40, false)).toBeNull();
     expect(glimtVidSpar(40, 60, false)).toBe("krön");
+  });
+});
+
+describe("placeraMedFäst: a moved star's label stays beside it", () => {
+  const stjärnor = [
+    { id: "a", läge: 20, text: "Inloggning 20" },
+    { id: "b", läge: 70, text: "Export 70" },
+  ];
+  const start = new Map(placeraEtiketter(stjärnor).map((e) => [e.id, e]));
+  const fäst = fästEtikett(start.get("a")!, 20);
+
+  it("keeps the offset from the star as it moves over the crest", () => {
+    for (const läge of [35, 48, 50, 52, 65]) {
+      const flyttade = stjärnor.map((s) => (s.id === "a" ? { ...s, läge, text: `Inloggning ${läge}` } : s));
+      const a = placeraMedFäst(flyttade, undefined, fäst).find((e) => e.id === "a")!;
+      const [x, y] = punkt(läge);
+      expect([a.x - x, a.y - y, a.anchor]).toEqual([fäst.dx, fäst.dy, fäst.anchor]);
+    }
+  });
+
+  it("places the other labels clear of it", () => {
+    const flyttade = stjärnor.map((s) => (s.id === "a" ? { ...s, läge: 68, text: "Inloggning 68" } : s));
+    const [a, b] = placeraMedFäst(flyttade, undefined, fäst);
+    const krock = (p: Etikett["ruta"], q: Etikett["ruta"]) =>
+      p.x < q.x + q.b && q.x < p.x + p.b && p.y < q.y + q.h && q.y < p.y + p.h;
+    expect(krock(a!.ruta, b!.ruta)).toBe(false);
   });
 });

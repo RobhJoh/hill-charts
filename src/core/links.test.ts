@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { ANKARE, ankareFrånHash, hjälpHref } from "./links.js";
 
 describe("the help page's section anchors", () => {
-  it("names the four sections the spec links to", () => {
+  it("names every section, so the table of contents can link to each", () => {
     expect(ANKARE).toEqual({
       middagen: "middagen",
       läsaDiagrammet: "las-diagrammet",
+      väljaLäge: "valja-lage",
       stilla: "stilla",
+      ordnaScopes: "ordna-scopes",
+      redigera: "redigera",
       såAnvänderViDen: "sa-anvander-vi-den",
     });
   });

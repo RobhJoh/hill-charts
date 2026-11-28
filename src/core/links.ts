@@ -41,7 +41,10 @@ export const HJÄLP = "/hjalp";
 export const ANKARE = {
   middagen: "middagen",
   läsaDiagrammet: "las-diagrammet",
+  väljaLäge: "valja-lage",
   stilla: "stilla",
+  ordnaScopes: "ordna-scopes",
+  redigera: "redigera",
   såAnvänderViDen: "sa-anvander-vi-den",
 } as const;
 

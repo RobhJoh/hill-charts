@@ -266,6 +266,67 @@ function grundläge(läge: number, x: number, y: number): [number, number, Etike
   return [x + 14, y - 12, "start"];
 }
 
+/** A moved star's label held where it was, relative to its star, while the star moves. */
+export type Fäst = {
+  id: string;
+  dx: number;
+  dy: number;
+  anchor: Etikett["anchor"];
+  ledare?: { dx1: number; dy1: number; dx2: number; dy2: number };
+};
+
+/** Records where a label sits relative to its star at `läge`, as a move begins. */
+export function fästEtikett(e: Etikett, läge: number, box: Ruta = RUTA): Fäst {
+  const [x, y] = punkt(läge, box);
+  return {
+    id: e.id,
+    dx: e.x - x,
+    dy: e.y - y,
+    anchor: e.anchor,
+    ledare: e.ledare && { dx1: e.ledare.x1 - x, dy1: e.ledare.y1 - y, dx2: e.ledare.x2 - x, dy2: e.ledare.y2 - y },
+  };
+}
+
+/**
+ * Labels while one star moves: its label rides along at the offset it had when
+ * the move began (slid back inside the chart at its edges), and the others are
+ * placed by `placera` around it, its star and its label.
+ */
+export function placeraMedFäst(
+  stjärnor: { id: string; läge: number; text: string }[],
+  box: Ruta = RUTA,
+  fäst: Fäst,
+  hinder: readonly Hinder[] = [],
+  placera: (s: { id: string; läge: number; text: string }[], b: Ruta, h: readonly Hinder[]) => Etikett[] = placeraEtiketter,
+): Etikett[] {
+  const flyttad = stjärnor.find((s) => s.id === fäst.id);
+  if (!flyttad) return placera(stjärnor, box, hinder);
+  const [x, y] = punkt(flyttad.läge, box);
+  const bredd = flyttad.text.length * box.tecken;
+  let lx = x + fäst.dx;
+  const ly = Math.max(RAD, y + fäst.dy);
+  let r = ruta(lx, ly, fäst.anchor, bredd);
+  if (r.x < 0) lx -= r.x;
+  else if (r.x + r.b > box.bredd) lx -= r.x + r.b - box.bredd;
+  r = ruta(lx, ly, fäst.anchor, bredd);
+  const etikett: Etikett = { id: fäst.id, x: lx, y: ly, anchor: fäst.anchor, ruta: r };
+  if (fäst.ledare) {
+    const l = fäst.ledare;
+    etikett.ledare = {
+      x1: x + l.dx1,
+      y1: y + l.dy1,
+      x2: Math.min(r.x + r.b - 4, Math.max(r.x + 4, x + l.dx2)),
+      y2: ly + (l.dy2 - fäst.dy),
+    };
+  }
+  const övriga = placera(
+    stjärnor.filter((s) => s.id !== fäst.id),
+    box,
+    [...hinder, { ruta: r }, { ruta: { x: x - 7, y: y - 7, b: 14, h: 14 } }],
+  );
+  return [etikett, ...övriga];
+}
+
 /**
  * Places each star's label so no two labels overlap: first the prototype's
  * spot, then the other sides, then stacked further away with a leader line.
@@ -419,9 +480,11 @@ export function telefonDiagram(
   bredd: number,
   stjärnor: { id: string; läge: number; text: string }[],
 ): { ruta: Ruta; etiketter: Etikett[] } {
-  let ruta = telefonRuta(bredd, 0);
+  // One label row above the hill is always there, so a label at the crest
+  // fits without the box growing (and the page jumping) as a star is dragged over it.
+  let ruta = telefonRuta(bredd, RAD);
   let etiketter = placeraEtiketter(stjärnor, ruta);
-  for (let rader = 1; rader <= 20 && !allaFria(etiketter, stjärnor, ruta); rader++) {
+  for (let rader = 2; rader <= 20 && !allaFria(etiketter, stjärnor, ruta); rader++) {
     ruta = telefonRuta(bredd, rader * RAD);
     etiketter = placeraEtiketter(stjärnor, ruta);
   }

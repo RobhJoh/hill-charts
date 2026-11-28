@@ -242,7 +242,7 @@ Sidan är en centrerad kolumn, `max-width: 1240px`, padding `36px 28px 80px` (`2
 ### Telefon
 Telefonreglerna gäller under 600 px där inget annat sägs; diagrammens egna rutor gäller under 900 px.
 
-- **Hill chart och Stjärnkarta i riktiga pixlar (Q9 a).** Under 900 px skalas diagrammet inte ner från 900 enheter. Det ritas för den uppmätta bredden, på samma sätt som embeddens kompakta ruta (`kompaktRuta`): 13 px etiketter, gradnät och axel kvar.
+- **Hill chart och Stjärnkarta i riktiga pixlar (Q9 a).** Under 900 px skalas diagrammet inte ner från 900 enheter. Det ritas för den uppmätta bredden, på samma sätt som embeddens kompakta ruta (`kompaktRuta`): 13 px etiketter, gradnät och axel kvar. En etikettrad ovanför krönet finns alltid, så att en etikett vid krönet får plats utan att rutan växer.
 - **Alltid alla etiketter (Q17 b).** Varje Scope har sin etikett framme, i 13 px, staplade med ledarlinjer när de trängs. Rutan får bli högre (ca 1,5 × med 6 Scopes) hellre än att etiketter döljs.
 - **44 px träffytor (Q9 a, Q17 b).** Stjärnor har en osynlig träffcirkel på minst 22 px radie i skärmpixlar. Knappar och rader i nyckeln och på Personer får minst 44 px höjd genom padding, inte större text.
 - **Sidhuvudet på en rad (Q16 a).** Med en Signatur satt visar sidhuvudet bara ✦ Apogee, en initialknapp ("AL") och kugghjulet. Initialknappen öppnar en meny med Mina Scopes, Byt Signatur och tema. Sidan får aldrig bli bredare än skärmen (390 px ska ge exakt 390 px).
@@ -312,7 +312,7 @@ Kullen är en cosinusbana från Läge 0 till 100 med krönet vid 50. Stjärnorna
 - **Stilla:** Streckad ring i accent (`stroke-dasharray: 3 3`, 1,6 px) ovanpå en mörk halo (5 px `--halo`), plus ledarlinje och texten "Ingen rörelse på 26 dagar" i `--redtx` i stora diagrammet. I listor och embed: "26 d" i `--redtx`.
 - **Markerad (Historik, Visa):** Streckad ring i `--tx`, 1,2 px, `3 4`.
 - **Dimmad:** Opacitet 0,45; används för stjärnorna i Avslutade Projekt på Stjärnkartan. Ett Avslutat Projekt är inte skrivskyddat: dess status följer Läge, så den som flyttar en Scope från 100 öppnar det igen.
-- **Etiketter:** Placeras utan krock, staplas med ledarlinjer (0,8 px) och hålls inom rutan; vid Läge nära 0 och 100 förankras de inåt.
+- **Etiketter:** Den som dras behåller sin plats bredvid stjärnan hela draget (skjuts bara in vid diagrammets kanter); de andra flyttar undan, och rutan behåller sin storlek tills flytten är sparad, så sidan aldrig hoppar. Annars placeras de utan krock, staplas med ledarlinjer (0,8 px) och hålls inom rutan; vid Läge nära 0 och 100 förankras de inåt.
 - **Ögonblick:** Släpp som korsar 50 eller landar på 100 får en kort glimt (300–400 ms). Inget under `prefers-reduced-motion`.
 
 ### Rörelse (mikroanimationer)
@@ -322,7 +322,7 @@ Korta (120–900 ms), exponentiell ease-out, aldrig studs; allt stängs av under
 - **Hämta från Notion nu:** en liten kropp i omlopp på knappen medan hämtningen pågår; "Senast hämtat" lyser upp en gång efteråt.
 - **Flytande lager:** menyer (Mer, Signatur) och Bädda in sjunker 4 px på plats medan de tonar in; toasten och "Vem flyttade …?"-remsan stiger 8 px.
 - **Tema:** ikonen vrids ett kvarts varv när den byts, och färgerna tonar över i 0,3 s.
-- **Släpp på Stjärnkartan:** stjärnan tindrar som en stjärna på himlen i samma ögonblick som den släpps: ett svagt, brett vitt sken (3,4 × radien, oskarpt, högst 0,12) och en kärna som vitnar lite (högst 0,22), mjukt upp på ca 0,8 s och en lång, långsam avtoning på 2 s (2,8 s totalt), innan ändringen är sparad. Krönet och 100 glimtar som förut när den sparats.
+- **Släpp (alla diagram, även embedden):** stjärnan tindrar som en stjärna på himlen i samma ögonblick som den släpps: ett svagt, brett vitt sken (3,4 × radien, oskarpt, högst 0,12) och en kärna som vitnar lite (högst 0,22), mjukt upp på ca 0,8 s och en lång, långsam avtoning på 2 s (2,8 s totalt), innan ändringen är sparad. Krönet och 100 glimtar som förut när den sparats.
 - **Kvitton:** "Kopierad" tonar in med en kort glöd.
 - **Nedräkning:** stapeln fylls från tom första gången den visas.
 

@@ -7,6 +7,9 @@ Terms are the Swedish words used in the app.
 **Projekt**: A piece of work the organization tracks. Belongs to at most one Funktionsområde (and can be moved to another, or out of any). Has exactly one Hill chart.
 _Avoid_: Project
 
+**Genomgång**: A walk through every Funktionsområde and Projekt one at a time, as in a weekly review. Funktionsområden come in alphabetical order, each followed by its Projekt in alphabetical order, with Utan funktionsområde and its Projekt last. A Projekt or Funktionsområde that became Avslutat more than 7 days ago is left out; one that became Avslutat within the last 7 days stays in, after the others in its Funktionsområde. Borttagna are always left out. It has a first and a last step and does not wrap around.
+_Avoid_: Bläddring, Rundtur, Visning
+
 **Utan funktionsområde**: Where the Projekt that belong to no Funktionsområde are listed. Not a Funktionsområde: it has no dates, no Funktionsansvarig, no status, is never Över tid and cannot be taken away.
 
 **Inte påbörjat Projekt**: A Projekt whose Scopes are all at Läge 0, or that has none yet.
@@ -23,6 +26,9 @@ _Avoid_: Status (on its own)
 
 **Hill chart**: The visual of one Projekt: a hill on which each of its Scopes is placed. Uphill (left) is figuring it out; downhill (right) is making it happen.
 _Avoid_: Backdiagram, Kullediagram
+
+**Stjärnkarta**: The visual of one Person: every Scope they are Ägare of in Pågående Projekt, shown as stars across Projekt. Where a Hill chart answers "how is this Projekt going?", a Stjärnkarta answers "what is this Person carrying?". A Projekt has no Stjärnkarta.
+_Avoid_: Personvy, Min karta
 
 **Scope**: One part of a Projekt's work, shown as a dot on the Projekt's Hill chart.
 _Avoid_: Del, Delområde

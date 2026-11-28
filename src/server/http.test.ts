@@ -571,7 +571,7 @@ describe("stable links (#40)", () => {
 describe("the SPA", () => {
   it("serves index.html at the bare root and for every client route", async () => {
     const { base, notion } = await start();
-    for (const path of ["/", "/installningar/personer", "/okand/sida"]) {
+    for (const path of ["/", "/installningar/personer", "/hjalp", "/okand/sida"]) {
       const res = await fetch(base + path);
       expect(res.status, path).toBe(200);
       expect(res.headers.get("content-type"), path).toMatch(/^text\/html/);

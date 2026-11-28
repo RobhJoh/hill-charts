@@ -1,14 +1,15 @@
 <script lang="ts">
   import { sjunka, vrid } from "./lib/rorelse.js";
-  import { router } from "./lib/router.svelte.js";
+  import { router, startaRouter } from "./lib/router.svelte.js";
   import Start from "./pages/Start.svelte";
   import Funktionsomrade from "./pages/Funktionsomrade.svelte";
   import Projekt from "./pages/Projekt.svelte";
   import Personer from "./pages/Personer.svelte";
   import Stjarnkarta from "./pages/Stjarnkarta.svelte";
   import Mina from "./pages/Mina.svelte";
-  import { personHref } from "./lib/links.js";
+  import { hjälpHref, personHref } from "./lib/links.js";
   import Saknas from "./pages/Saknas.svelte";
+  import Hjalp from "./pages/Hjalp.svelte";
   import Embed from "./pages/Embed.svelte";
   import VemStrip from "./components/VemStrip.svelte";
   import Marke from "./components/Marke.svelte";
@@ -18,6 +19,9 @@
   import { stängVidKlickUtanför } from "./lib/popover.js";
 
   const route = $derived(router.route);
+
+  // Back/forward, internal links and a direct load's hash, once mounted.
+  $effect(() => startaRouter());
 
   // Load Personer so the header can show the remembered Signatur.
   laddaPersoner().catch(() => {});
@@ -161,8 +165,22 @@
         </svg>
       {/if}
     </button>
+    <!-- Hjälp: what a Hill chart is and how it is used. -->
     <a
-      class="gear"
+      class="ikon hjalp"
+      href={hjälpHref()}
+      title="Hjälp"
+      aria-label="Hjälp"
+      aria-current={route.sida === "hjälp" ? "page" : undefined}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 4" />
+        <circle cx="12" cy="17.4" r="0.4" fill="currentColor" />
+      </svg>
+    </a>
+    <a
+      class="ikon gear"
       href="/installningar/personer"
       title="Inställningar"
       aria-label="Inställningar"
@@ -190,6 +208,8 @@
     {#key route.id}<Stjarnkarta id={route.id} />{/key}
   {:else if route.sida === "mina"}
     <Mina />
+  {:else if route.sida === "hjälp"}
+    <Hjalp />
   {:else}
     <Saknas />
   {/if}
@@ -264,13 +284,13 @@
   .nav[aria-current="page"] {
     box-shadow: inset 0 -2px 0 var(--red);
   }
-  .gear {
+  .ikon {
     display: flex;
     color: var(--dim);
     padding: 6px;
   }
-  .gear:hover,
-  .gear[aria-current="page"] {
+  .ikon:hover,
+  .ikon[aria-current="page"] {
     color: var(--tx);
   }
   @media (max-width: 900px) {
@@ -294,6 +314,8 @@
     }
     .gear {
       margin-left: 0;
+    }
+    .ikon {
       padding: 12px;
     }
     .tema {

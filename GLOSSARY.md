@@ -15,14 +15,23 @@ _Avoid_: Ej startat, Planerat, Not started
 **Pågående Projekt**: A Projekt with at least one Scope above Läge 0 that is not Avslutat.
 _Avoid_: Aktiv, Öppen
 
-**Avslutat Projekt**: A Projekt whose Scopes are all at Läge 100. A Projekt with no Scopes is never Avslutat, and nobody can mark one Avslutat: it follows Läge alone, so it is Pågående again as soon as a Scope moves back.
+**Avslutat Projekt**: A Projekt whose Scopes are all at Läge 100. A Projekt with no Scopes is never Avslutat, and nobody can mark one Avslutat: it follows Läge alone, so it stops being Avslutat as soon as a Scope moves back from Läge 100 or a Scope is added.
 _Avoid_: Klart, Stängt
 
 **Notion-status**: The status a Projekt or Funktionsområde has in Notion, shown exactly as it is there. It decides nothing in Apogee and is separate from whether it is Inte påbörjat, Pågående or Avslutat; the two may disagree.
 _Avoid_: Status (on its own)
 
-**Hill chart**: The visual of one Projekt: a hill on which each of its Scopes is placed. Uphill (left) is figuring it out; downhill (right) is making it happen.
+**Hill chart**: The visual of one Projekt: a hill on which each of its Scopes is placed. The left half is Utforskar, the right half Genomför, and Krönet lies between them.
 _Avoid_: Backdiagram, Kullediagram
+
+**Utforskar**: The left half of the hill, Läge 0 up to Krönet: there are still unknowns to figure out about the Scope.
+_Avoid_: Uppför, Uphill
+
+**Genomför**: The right half of the hill, from Krönet down to Läge 100: every unknown is solved and what remains is doing the work.
+_Avoid_: Nedför, Downhill
+
+**Krönet**: The top of the hill, Läge 50, where a Scope passes from Utforskar to Genomför.
+_Avoid_: Toppen
 
 **Scope**: One part of a Projekt's work, shown as a dot on the Projekt's Hill chart.
 _Avoid_: Del, Delområde
@@ -36,7 +45,7 @@ _Avoid_: Projektägare, Projektansvarig, Ägare
 **Funktionsansvarig**: The Person responsible for a Funktionsområde as a whole. A Funktionsområde has at most one.
 _Avoid_: Områdesägare, Ägare
 
-**Läge**: Where a Scope sits on the hill, from 0 (start of uphill) to 100 (bottom of downhill, done).
+**Läge**: Where a Scope sits on the hill, from 0 (the start of Utforskar) through Krönet at 50 to 100 (the end of Genomför, where its work is done).
 _Avoid_: Position
 
 **Stilla**: A Scope whose Läge has not changed for more than 14 days. A Scope at Läge 100, or in an Avslutat Projekt, is never Stilla. Written "1 stilla" when counted and "stilla i 21 d" for one Scope; spelled out as "Ingen rörelse på 21 dagar" only on the Hill chart.

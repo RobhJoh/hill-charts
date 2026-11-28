@@ -1,12 +1,12 @@
 // Dates, Appetit, Milstolpar and the countdown. Pure functions over calendar
 // dates ("YYYY-MM-DD"); "today" is always passed in so the rules are testable.
 import { DomainError } from "./errors.js";
+import { DYGN_MS } from "./status.js";
 import type { Datum, Milstolpe, MilstolpeId, Tidsplan } from "./types.js";
 
 /** No dates and no Milstolpar. */
 export const TOM_TIDSPLAN: Tidsplan = { startdatum: null, slutdatum: null, milstolpar: [] };
 
-const DAG_MS = 86_400_000;
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Calendar dates are counted in Swedish time, whatever the server's zone. */
@@ -20,14 +20,14 @@ const STOCKHOLM = new Intl.DateTimeFormat("sv-SE", {
 /** Today's calendar date in Stockholm. */
 export const idagFrån = (nu: Date): Datum => STOCKHOLM.format(nu);
 
-const dagnummer = (d: Datum): number => Date.parse(`${d}T00:00:00Z`) / DAG_MS;
+const dagnummer = (d: Datum): number => Date.parse(`${d}T00:00:00Z`) / DYGN_MS;
 
 /** Calendar days from `från` to `till` (negative when `till` is earlier). */
 export const dagarMellan = (från: Datum, till: Datum): number => Math.round(dagnummer(till) - dagnummer(från));
 
 /** The date `dagar` calendar days after `d`. */
 export const plusDagar = (d: Datum, dagar: number): Datum =>
-  new Date((dagnummer(d) + dagar) * DAG_MS).toISOString().slice(0, 10);
+  new Date((dagnummer(d) + dagar) * DYGN_MS).toISOString().slice(0, 10);
 
 /** A real calendar date "YYYY-MM-DD"; anything else is `ogiltig`. */
 export function datumFrån(input: unknown): Datum {

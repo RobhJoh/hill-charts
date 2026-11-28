@@ -131,6 +131,13 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     if ((resource === "projekt" || resource === "funktionsomraden") && sub === "borttagen" && subId === undefined) {
       throw new HttpError(405, "notion", "Tas bort och kommer tillbaka i Notion");
     }
+    // The Genomgång at a place (read-only): GET /api/{projekt|funktionsomraden}/:id/genomgang.
+    if (method === "GET" && id !== undefined && sub === "genomgang" && subId === undefined) {
+      if (resource === "projekt") return { status: 200, body: await apogee.genomgång({ typ: "projekt", id }) };
+      if (resource === "funktionsomraden") {
+        return { status: 200, body: await apogee.genomgång({ typ: "funktionsområde", id }) };
+      }
+    }
     if (resource === "projekt" && id !== undefined && sub !== undefined) {
       return projektDel(method, id, sub, subId, req, vem);
     }

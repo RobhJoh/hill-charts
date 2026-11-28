@@ -6,6 +6,7 @@
   import { tick } from "svelte";
   import { felText } from "../lib/fel.js";
   import type { Förhandsvisning, HistorikRad, PersonVy, ProjektRad, ProjektVy } from "../../core/index.js";
+  import Genomgang from "../components/Genomgang.svelte";
   import HillChart from "../components/HillChart.svelte";
   import HistorikPanel from "../components/HistorikPanel.svelte";
   import MiniHill from "../components/MiniHill.svelte";
@@ -389,6 +390,7 @@
       </div>
     </aside>
     </div>
+    <div class="genomgångsrad"><Genomgang plats={{ typ: "projekt", id }} /></div>
     {#if ångraToast}
       {@const { text, mål } = ångraToast}
       {#key mål}
@@ -494,6 +496,15 @@
   .huvud {
     padding: 28px 28px 48px;
     min-width: 0;
+  }
+  /* The Genomgång bar: a full-width row under the page's columns. */
+  .genomgångsrad {
+    padding: 0 28px 32px;
+    border-top: 1px solid var(--line);
+  }
+  .genomgångsrad :global(.genomgang) {
+    margin-top: 0;
+    border-top: none;
   }
   aside {
     background: var(--panel);
@@ -636,6 +647,9 @@
       max-height: none;
       overflow: visible;
       padding: 20px 16px 32px;
+    }
+    .genomgångsrad {
+      padding: 0 16px 32px;
     }
   }
 </style>

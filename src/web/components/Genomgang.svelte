@@ -1,0 +1,128 @@
+<script lang="ts">
+  // The Genomgång bar at the bottom of a Funktionsområde or Projekt page:
+  // Föregående and Nästa (each naming its page) around the place and counter.
+  // Fetched once when mounted (App remounts the page on every route change);
+  // not updated live. Links are plain internal links, so the router and the
+  // browser history handle them. Never shown in the Notion embed.
+  import type { GenomgångPlats, GenomgångVy } from "../../core/index.js";
+  import { api } from "../lib/api.js";
+  import { platsText, stegHref } from "../lib/genomgang.js";
+  import PilHoger from "../ikoner/PilHoger.svelte";
+  import PilVanster from "../ikoner/PilVanster.svelte";
+
+  let { plats }: { plats: GenomgångPlats } = $props();
+
+  let g = $state<GenomgångVy | null>(null);
+
+  $effect(() => {
+    const p = plats;
+    let aktuell = true;
+    api.genomgång(p).then(
+      (svar) => {
+        if (aktuell) g = svar;
+      },
+      () => {
+        // The bar is a convenience: without it the page still works.
+        if (aktuell) g = null;
+      },
+    );
+    return () => {
+      aktuell = false;
+    };
+  });
+</script>
+
+{#if g}
+  <nav class="genomgang" aria-label="Genomgång">
+    {#if g.föregående}
+      <a class="steg före" href={stegHref(g.föregående)}>
+        <PilVanster storlek={18} />
+        <span class="text"><span class="riktning">Föregående:</span> <span class="namn">{g.föregående.namn}</span></span>
+      </a>
+    {:else}
+      <button type="button" class="steg före" disabled>
+        <PilVanster storlek={18} />
+        <span class="text">Inget före, det här är första steget</span>
+      </button>
+    {/if}
+    <span class="plats">{platsText(g)}</span>
+    {#if g.nästa}
+      <a class="steg nästa" href={stegHref(g.nästa)}>
+        <span class="text"><span class="riktning">Nästa:</span> <span class="namn">{g.nästa.namn}</span></span>
+        <PilHoger storlek={18} />
+      </a>
+    {:else}
+      <button type="button" class="steg nästa" disabled>
+        <span class="text">Inget mer, det här är sista steget</span>
+        <PilHoger storlek={18} />
+      </button>
+    {/if}
+  </nav>
+{/if}
+
+<style>
+  .genomgang {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 48px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .steg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--tx);
+    text-decoration: none;
+    min-width: 0;
+  }
+  a.steg:hover {
+    background: var(--sel);
+  }
+  .före {
+    justify-self: start;
+  }
+  .nästa {
+    justify-self: end;
+    text-align: right;
+  }
+  .text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .riktning {
+    color: var(--dim);
+  }
+  .namn {
+    font-weight: 600;
+  }
+  button.steg:disabled {
+    color: var(--dim);
+    cursor: default;
+  }
+  .plats {
+    font-size: 13px;
+    color: var(--dim);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .genomgang {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plats {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+</style>

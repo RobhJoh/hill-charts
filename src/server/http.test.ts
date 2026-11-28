@@ -283,6 +283,33 @@ describe("Utan funktionsområde", () => {
   });
 });
 
+describe("Genomgång", () => {
+  it("serves the Genomgång for a Funktionsområde", async () => {
+    const { api, notion } = await start();
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    const ekonomi = await notion.funktionsområdeId("Ekonomi");
+    const svar = await api("GET", `/api/funktionsomraden/${ekonomi}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toEqual({
+      föregående: null,
+      nästa: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
+      position: { nummer: 1, antal: 2 },
+      grupp: "Ekonomi",
+    });
+  });
+
+  it("serves the Genomgång for a Projekt, and 404 for an unknown one", async () => {
+    const { api, notion } = await start();
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    const ekonomi = await notion.funktionsområdeId("Ekonomi");
+    const svar = await api("GET", `/api/projekt/${kassan}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toMatchObject({ föregående: { id: ekonomi }, nästa: null, position: { nummer: 2, antal: 2 } });
+    expect((await api("GET", "/api/projekt/saknas/genomgang")).status).toBe(404);
+    expect((await api("GET", "/api/funktionsomraden/saknas/genomgang")).status).toBe(404);
+  });
+});
+
 describe("Scopes", () => {
   async function medProjekt() {
     const s = await start();

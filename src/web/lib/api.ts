@@ -5,6 +5,8 @@ import type {
   Mål,
   Förhandsvisning,
   FunktionsområdeVy,
+  GenomgångPlats,
+  GenomgångVy,
   HistorikRad,
   PersonHändelse,
   PersonRad,
@@ -56,6 +58,16 @@ export const api = {
   utanFunktionsområde: () => call<UtanFunktionsområdeVy | null>("GET", "/utan-funktionsomrade"),
   getFunktionsområde: (id: string) => call<FunktionsområdeVy>("GET", `/funktionsomraden/${enc(id)}`),
   getProjekt: (id: string) => call<ProjektVy>("GET", `/projekt/${enc(id)}`),
+  /** The Genomgång at a Funktionsområde or Projekt: neighbours, position and group. */
+  genomgång: (plats: GenomgångPlats) =>
+    call<GenomgångVy>(
+      "GET",
+      plats.typ === "projekt"
+        ? `/projekt/${enc(plats.id)}/genomgang`
+        : plats.typ === "funktionsområde"
+          ? `/funktionsomraden/${enc(plats.id)}/genomgang`
+          : "/utan-funktionsomrade/genomgang",
+    ),
   listPersoner: () => call<PersonVy[]>("GET", "/personer"),
 
   /** `vem` is null only when adding the first Person to an empty list. */

@@ -6,6 +6,7 @@
   import Nedrakning from "../components/Nedrakning.svelte";
   import Tidsplan from "../components/Tidsplan.svelte";
   import Borttagna from "../components/Borttagna.svelte";
+  import Genomgang from "../components/Genomgang.svelte";
   import ProjektCells from "../components/ProjektCells.svelte";
   import Borttaget from "../components/Borttaget.svelte";
   import KopieraLank from "../components/KopieraLank.svelte";
@@ -116,6 +117,8 @@
       </section>
 
       <Borttagna rubrik="Borttagna Projekt" rader={fo.borttagnaProjekt} onradera={raderaProjekt} />
+
+      <Genomgang plats={{ typ: "funktionsområde", id }} />
     {/if}
   </div>
 {/if}

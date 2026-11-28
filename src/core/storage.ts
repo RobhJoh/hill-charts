@@ -1,4 +1,4 @@
-import type { Funktionsområde, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "./types.js";
+import type { Funktionsområde, Inställningar, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "./types.js";
 
 /**
  * The domain-level storage interface (ADR 0001). The core reaches storage only
@@ -19,6 +19,11 @@ export interface Storage {
   appendPersonHändelse(händelse: PersonHändelse): Promise<void>;
   /** The Personer-historik, oldest first. */
   readPersonerHistorik(): Promise<PersonHändelse[]>;
+
+  /** The settings for all of Apogee; empty when none have been saved. */
+  readInställningar(): Promise<Inställningar>;
+  /** Replaces the settings. */
+  saveInställningar(inställningar: Inställningar): Promise<void>;
 
   /** All Projekt, in no particular order. */
   listProjekt(): Promise<Projekt[]>;

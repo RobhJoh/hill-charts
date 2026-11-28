@@ -54,8 +54,11 @@ _Avoid_: Områdesägare, Ägare
 **Läge**: Where a Scope sits on the hill, from 0 (the start of Utforskar) through Krönet at 50 to 100 (the end of Genomför, where its work is done).
 _Avoid_: Position
 
-**Stilla**: A Scope whose Läge has not changed for more than 14 days. A Scope at Läge 100, or in an Avslutat Projekt, is never Stilla. Written "1 stilla" when counted and "stilla i 21 d" for one Scope; spelled out as "Ingen rörelse på 21 dagar" only on the Hill chart.
+**Stilla**: A Scope whose Läge has not changed for more days than the Stilla-gräns. A Scope at Läge 100, or in an Avslutat Projekt, is never Stilla. Written "1 stilla" when counted and "stilla i 21 d" for one Scope; spelled out as "Ingen rörelse på 21 dagar" only on the Hill chart.
 _Avoid_: Fastnad, Inaktiv, Pausad
+
+**Stilla-gräns**: How many days a Scope's Läge may stand still before it is Stilla. One value for all of Apogee, 6 days unless changed under Inställningar. Changing it takes a Signatur; Apogee shows who changed it last and when, but keeps no Historik of it.
+_Avoid_: Stilla-tid, Tröskel, Gräns (on its own)
 
 **Uppdatering**: One recorded edit made in Apogee to a Projekt's Hill chart or its Milstolpar, such as a Scope changing Läge, a Scope being added, renamed or removed, or a Milstolpe changing. What comes from Notion is never an Uppdatering. Records what changed, when, and the Signatur of whoever made it.
 _Avoid_: Move, Change

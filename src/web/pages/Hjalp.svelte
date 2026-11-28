@@ -4,7 +4,6 @@
   // the stepping and the example Scopes come from lib/hjalp.ts, the section anchors from
   // lib/links.ts. Both charts are the real Hill chart, read-only (no `onflytta`), and
   // marked as examples. Public page: no names, customers or internal links.
-  import { STILLA_EFTER_DAGAR } from "../../core/index.js";
   import HillChart from "../components/HillChart.svelte";
   import {
     exempelScopes,
@@ -16,11 +15,12 @@
     type Riktning,
   } from "../lib/hjalp.js";
   import { ANKARE, hjälpHref } from "../lib/links.js";
+  import { stillaGräns } from "../lib/stillagrans.svelte.js";
   import { tema } from "../lib/tema.svelte.js";
 
   const nu = new Date();
   /** The invented Scopes on the Läsa diagrammet chart. */
-  const exempel = exempelScopes(nu);
+  const exempel = $derived(exempelScopes(nu, stillaGräns.dagar));
   let steg = $state(0);
   const först = $derived(steg === 0);
   const sist = $derived(steg === MIDDAGEN.length - 1);
@@ -115,7 +115,7 @@
         <div>
           <dt>Stilla</dt>
           <dd>
-            Ingen ändring på mer än {STILLA_EFTER_DAGAR} dagar. Se <a href={hjälpHref(ANKARE.stilla)}>Stilla</a>.
+            Ingen ändring på mer än {stillaGräns.dagar} {stillaGräns.dagar === 1 ? "dag" : "dagar"}. Se <a href={hjälpHref(ANKARE.stilla)}>Stilla</a>.
           </dd>
         </div>
         <div>
@@ -146,7 +146,7 @@
     <section>
       <h2 id={ANKARE.stilla}>Stilla</h2>
       <p>
-        En Scope som inte har ändrats på mer än {STILLA_EFTER_DAGAR} dagar är Stilla. Se det som en uppräckt hand: dags att
+        En Scope som inte har ändrats på mer än {stillaGräns.dagar} {stillaGräns.dagar === 1 ? "dag" : "dagar"} är Stilla. Se det som en uppräckt hand: dags att
         prata.
       </p>
       <p class="betona">Prata om arbetet, inte om personen.</p>

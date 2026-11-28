@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STILLA_EFTER_DAGAR } from "../../core/index.js";
+import { STANDARD_STILLA_GRÄNS } from "../../core/index.js";
 import { KRÖNET } from "./hill.js";
 import { exempelScopes, MIDDAGEN, middagScope, stega } from "./hjalp.js";
 
@@ -34,7 +34,7 @@ describe("Middagen on the Hill chart", () => {
   it("is owned by a role, not a person, like the other example Scopes", () => {
     const ägare = middagScope(0, nu).ägare;
     expect(ägare.namn).toBe("Värden");
-    expect(ägare.id).toBe(exempelScopes(nu)[0]!.ägare.id);
+    expect(ägare.id).toBe(exempelScopes(nu, STANDARD_STILLA_GRÄNS)[0]!.ägare.id);
   });
 });
 
@@ -52,18 +52,18 @@ describe("stepping through Middagen", () => {
 });
 
 describe("the example Scopes for Läsa diagrammet", () => {
-  const EXEMPEL_SCOPES = exempelScopes(new Date("2026-11-28T12:00:00Z"));
+  const EXEMPEL_SCOPES = exempelScopes(new Date("2026-11-28T12:00:00Z"), STANDARD_STILLA_GRÄNS);
 
   it("stand on both Utforskar and Genomför", () => {
     expect(EXEMPEL_SCOPES.some((s) => s.läge < KRÖNET)).toBe(true);
     expect(EXEMPEL_SCOPES.some((s) => s.läge > KRÖNET)).toBe(true);
   });
 
-  it("include exactly one Stilla, unmoved for more than 14 days", () => {
+  it("include exactly one Stilla, unmoved for more than the default Stilla-gräns", () => {
     const stilla = EXEMPEL_SCOPES.filter((s) => s.stilla);
     expect(stilla).toHaveLength(1);
-    expect(stilla[0]!.stillaDagar).toBeGreaterThan(STILLA_EFTER_DAGAR);
-    for (const s of EXEMPEL_SCOPES.filter((s) => !s.stilla)) expect(s.stillaDagar).toBeLessThanOrEqual(STILLA_EFTER_DAGAR);
+    expect(stilla[0]!.stillaDagar).toBeGreaterThan(STANDARD_STILLA_GRÄNS);
+    for (const s of EXEMPEL_SCOPES.filter((s) => !s.stilla)) expect(s.stillaDagar).toBeLessThanOrEqual(STANDARD_STILLA_GRÄNS);
   });
 
   it("have unique ids and names", () => {

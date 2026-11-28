@@ -1,5 +1,5 @@
 import type { Storage } from "../core/storage.js";
-import type { Funktionsområde, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "../core/types.js";
+import type { Funktionsområde, Inställningar, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "../core/types.js";
 
 export type MemoryStorageOptions = {
   /**
@@ -14,6 +14,7 @@ export function createMemoryStorage(options: MemoryStorageOptions = {}): Storage
   let funktionsområden: Funktionsområde[] = [];
   let personer: Person[] = [];
   let personerHistorik: PersonHändelse[] = [];
+  let inställningar: Inställningar = {};
   const projekt = new Map<ProjektId, Projekt>();
   const historik = new Map<ProjektId, Uppdatering[]>();
 
@@ -45,6 +46,14 @@ export function createMemoryStorage(options: MemoryStorageOptions = {}): Storage
     async readPersonerHistorik() {
       await tick();
       return copy(personerHistorik);
+    },
+    async readInställningar() {
+      await tick();
+      return copy(inställningar);
+    },
+    async saveInställningar(i) {
+      await tick();
+      inställningar = copy(i);
     },
     async listProjekt() {
       await tick();

@@ -12,6 +12,7 @@ describe("the client routes", () => {
     expect(parse("/hjalp")).toEqual({ sida: "hjälp" });
     expect(parse("/installningar")).toEqual({ sida: "personer" });
     expect(parse("/installningar/personer")).toEqual({ sida: "personer" });
+    expect(parse("/installningar/stilla")).toEqual({ sida: "stilla" });
   });
 
   it("finds the Utan funktionsområde page (#95), also with a trailing slash", () => {

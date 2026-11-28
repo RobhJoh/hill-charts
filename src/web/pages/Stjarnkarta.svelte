@@ -17,7 +17,8 @@
   import { följLive, senasteLaddning } from "../lib/live.js";
   import { Avbruten, laddaPersoner, signatur } from "../lib/signatur.svelte.js";
   import { tema } from "../lib/tema.svelte.js";
-  import { STILLA_FÖRKLARING, stillaI } from "../lib/stilla.js";
+  import { stillaFörklaring, stillaI } from "../lib/stilla.js";
+  import { stillaGräns } from "../lib/stillagrans.svelte.js";
   import { kartansProjekt } from "../lib/stjarnkarta.js";
   import Saknas from "./Saknas.svelte";
 
@@ -121,8 +122,8 @@
     <div class="summa">
       <div><b>{r.scopes}</b><span>Scopes</span></div>
       <div><b>{r.projekt}</b><span>Projekt</span></div>
-      <div class:röd={r.stilla > 0} title={STILLA_FÖRKLARING}>
-        <b>{r.stilla}</b><span>stilla<span class="sr">: {STILLA_FÖRKLARING.toLowerCase()}</span></span>
+      <div class:röd={r.stilla > 0} title={stillaFörklaring(stillaGräns.dagar)}>
+        <b>{r.stilla}</b><span>stilla<span class="sr">: {stillaFörklaring(stillaGräns.dagar).toLowerCase()}</span></span>
       </div>
       {#if r.avslutade}<div><b>{r.avslutade}</b><span>{böj(r.avslutade, "avslutat Projekt", "avslutade Projekt")}</span></div>{/if}
     </div>

@@ -60,8 +60,8 @@ export function avslutadTid(logg: readonly Uppdatering[]): string | null {
   return avslutat ? tid : null;
 }
 
-/** A Scope is Stilla once strictly more than this many days (of 24 h) pass without a Läge change. */
-export const STILLA_EFTER_DAGAR = 14;
+/** The Stilla-gräns until someone changes it: days (of 24 h) a Läge may stand still. */
+export const STANDARD_STILLA_GRÄNS = 6;
 
 /** One day of 24 h, in milliseconds. */
 export const DYGN_MS = 86_400_000;
@@ -71,11 +71,11 @@ export const dagarSedan = (iso: string, nu: Date): number =>
   Math.max(0, Math.floor((nu.getTime() - Date.parse(iso)) / DYGN_MS));
 
 /**
- * Stilla: strictly more than 14 × 24 h since its Läge last changed (`flyttad`).
+ * Stilla: strictly more than `stillaGräns` × 24 h since its Läge last changed (`flyttad`).
  * A Scope at Läge 100 is done, and Scopes of an Avslutat Projekt are not
  * expected to move, so neither is ever Stilla.
  */
-export function ärStilla(flyttad: string, nu: Date, läge: number, projektAvslutat: boolean): boolean {
-  const stilla = nu.getTime() - Date.parse(flyttad) > STILLA_EFTER_DAGAR * DYGN_MS;
+export function ärStilla(flyttad: string, nu: Date, läge: number, projektAvslutat: boolean, stillaGräns: number): boolean {
+  const stilla = nu.getTime() - Date.parse(flyttad) > stillaGräns * DYGN_MS;
   return stilla && läge < 100 && !projektAvslutat;
 }

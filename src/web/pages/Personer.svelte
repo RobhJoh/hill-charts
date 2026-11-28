@@ -13,6 +13,7 @@
   // Each Person shows their load (story 78) and links to their Stjärnkarta.
   import type { PersonHändelse, PersonRad, PersonVy } from "../../core/index.js";
   import { api, ApiError } from "../lib/api.js";
+  import InstallningarFlikar from "../components/InstallningarFlikar.svelte";
   import MiniHill from "../components/MiniHill.svelte";
   import StillaAntal from "../components/StillaAntal.svelte";
   import { personHref } from "../lib/links.js";
@@ -147,7 +148,7 @@
 <svelte:head><title>Personer · Apogee</title></svelte:head>
 
 <div class="page">
-  <div class="crumbs">Inställningar</div>
+  <InstallningarFlikar aktiv="personer" />
   <h1>Personer</h1>
   {#if personer}
     <div class="meta">

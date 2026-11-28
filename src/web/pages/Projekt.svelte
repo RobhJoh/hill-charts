@@ -25,6 +25,7 @@
   import type { Flytt } from "../lib/vemremsa.js";
   import { funktionsområdeHref, projektHref } from "../lib/links.js";
   import { router } from "../lib/router.svelte.js";
+  import { ANKARE, hjälpHref } from "../lib/hjalp.js";
   import StillaAntal from "../components/StillaAntal.svelte";
   import { grannar as ordnaGrannar } from "../lib/grannar.js";
   import Saknas from "./Saknas.svelte";
@@ -350,6 +351,7 @@
           >
         </p>
       {/if}
+      <p class="läs"><a href={hjälpHref(ANKARE.läsaDiagrammet)}>Så läser du diagrammet</a></p>
       {#if skrivFel}<p class="error" role="alert">{skrivFel}</p>{/if}
     </div>
 
@@ -559,6 +561,10 @@
     margin: 8px 0 0;
     font-size: 14px;
     color: var(--dim);
+  }
+  .läs {
+    margin: 4px 0 0;
+    font-size: 14px;
   }
   /* A touch screen has no arrow keys. */
   @media not (any-pointer: fine) {

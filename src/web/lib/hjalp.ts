@@ -1,6 +1,8 @@
 // The help page's content that is not prose: the dinner example stepped
-// through on the Hill chart, and the section anchors. Plain TypeScript, no
-// Svelte and no DOM, so the page and the entry points share one source.
+// through on the Hill chart, the example Scopes for Läsa diagrammet, and the
+// section anchors. Plain TypeScript, no Svelte and no DOM, so the page and the
+// entry points share one source.
+import { STILLA_EFTER_DAGAR, type ScopeVy } from "../../core/index.js";
 
 /** The help page's path. */
 export const HJÄLP = "/hjalp";
@@ -66,3 +68,26 @@ export function stega(index: number, riktning: Riktning): number {
   const nytt = index + (riktning === "nästa" ? 1 : -1);
   return Math.min(MIDDAGEN.length - 1, Math.max(0, nytt));
 }
+
+/** Invented Scopes for the Läsa diagrammet example: Läge and days since it last moved. */
+const EXEMPEL: readonly { id: string; namn: string; läge: number; stillaDagar: number }[] = [
+  { id: "exempel-inloggning", namn: "Inloggning", läge: 18, stillaDagar: 2 },
+  { id: "exempel-import", namn: "Import av gamla data", läge: 38, stillaDagar: 21 },
+  { id: "exempel-sok", namn: "Sökning", läge: 64, stillaDagar: 0 },
+  { id: "exempel-rapport", namn: "Månadsrapport", läge: 86, stillaDagar: 5 },
+];
+
+const DAG_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The invented Scopes on the Läsa diagrammet example chart, as of `nu`: on both
+ * halves of the hill, one of them Stilla. Always shown labelled as an example;
+ * the Ägare is a role, not a person.
+ */
+export const exempelScopes = (nu: Date): ScopeVy[] =>
+  EXEMPEL.map((s) => ({
+    ...s,
+    ägare: { id: "exempel", namn: "Exempel", aktiv: true },
+    flyttad: new Date(nu.getTime() - s.stillaDagar * DAG_MS).toISOString(),
+    stilla: s.stillaDagar > STILLA_EFTER_DAGAR,
+  }));

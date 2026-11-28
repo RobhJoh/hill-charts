@@ -40,9 +40,29 @@ export const router = {
     if (replace) history.replaceState(null, "", url);
     else history.pushState(null, "", url);
     pathname = url.pathname;
-    window.scrollTo(0, 0);
+    if (url.hash) scrollaTill(url.hash);
+    else window.scrollTo(0, 0);
   },
 };
+
+/**
+ * Scroll to the element a URL's hash names, once the page has rendered it: a
+ * page may render after this call (or after its data loads), so look for it a
+ * few seconds before giving up and leaving the scroll where it is.
+ */
+function scrollaTill(hash: string) {
+  const id = decodeURIComponent(hash.slice(1));
+  const slut = performance.now() + 3000;
+  const försök = () => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView();
+    else if (performance.now() < slut) requestAnimationFrame(försök);
+  };
+  requestAnimationFrame(försök);
+}
+
+// A direct load with a hash: the SPA renders after the browser's own jump.
+if (location.hash) scrollaTill(location.hash);
 
 addEventListener("popstate", () => {
   pathname = location.pathname;

@@ -1,15 +1,26 @@
 <script lang="ts">
   // Hjälp: what a Hill chart is and how it is used, in Swedish and in our own
   // words, after Shape Up chapter 13. The prose lives here; the dinner stages,
-  // the stepping and the section anchors come from lib/hjalp.ts. Both charts
+  // the stepping, the example Scopes and the section anchors come from lib/hjalp.ts. Both charts
   // are the real Hill chart, read-only (no `onflytta`), and marked as examples.
   // Public page: no names, customers or internal links.
-  import type { ScopeVy } from "../../core/index.js";
+  import { STILLA_EFTER_DAGAR, type ScopeVy } from "../../core/index.js";
   import HillChart from "../components/HillChart.svelte";
-  import { ANKARE, MIDDAGEN, SHAPE_UP_AVSNITT, shapeUpHref, stega, type Riktning } from "../lib/hjalp.js";
+  import {
+    ANKARE,
+    exempelScopes,
+    hjälpHref,
+    MIDDAGEN,
+    SHAPE_UP_AVSNITT,
+    shapeUpHref,
+    stega,
+    type Riktning,
+  } from "../lib/hjalp.js";
   import { tema } from "../lib/tema.svelte.js";
 
   const nu = new Date();
+  /** The invented Scopes on the Läsa diagrammet chart. */
+  const exempel = exempelScopes(nu);
   let steg = $state(0);
   const först = $derived(steg === 0);
   const sist = $derived(steg === MIDDAGEN.length - 1);
@@ -116,6 +127,59 @@
         och
         <a href={shapeUpHref(SHAPE_UP_AVSNITT.enKulle)} target="_blank" rel="noopener">arbete är som en kulle</a>
         (på engelska).
+      </p>
+    </section>
+
+    <section>
+      <h2 id={ANKARE.läsaDiagrammet}>Läsa diagrammet</h2>
+      <p>
+        Så här ser en Hill chart ut på ett Projekt i Apogee. Scopes och siffror nedan är påhittade, för att visa hur
+        diagrammet läses.
+      </p>
+
+      <figure>
+        <figcaption class="cap">Exempel</figcaption>
+        <div class="chart">
+          <HillChart namn="Ett påhittat Projekt, ett exempel" scopes={exempel} tema={tema.nu} {nu} />
+        </div>
+      </figure>
+
+      <h3>Läge</h3>
+      <p>
+        Varje stjärna är en Scope, och var den står på banan är dess Läge. Läge 0 är början av Utforskar, Krönet ligger
+        mitt på och Läge 100 betyder att Scopen är klar. Scopens Ägare flyttar den när läget ändras.
+      </p>
+
+      <h3>Färgen</h3>
+      <p>
+        En Scopes färg följer dess Läge och går från början till mål, så att du med en blick ser vilka som är kvar i
+        Utforskar och vilka som är på väg ner mot målet. Färgen sätts aldrig för hand och betyder inget annat än var
+        Scopen står. Stjärnor som nyss har flyttats lyser lite större.
+      </p>
+
+      <h3>Stilla</h3>
+      <p>
+        En Scope som inte har flyttats på mer än {STILLA_EFTER_DAGAR} dagar är Stilla. Diagrammet visar då hur många dagar
+        den har stått still, som för Import av gamla data i exemplet. Det är en signal att prata om Scopen, inte en anklagelse.
+        Läs mer under <a href={hjälpHref(ANKARE.stilla)}>Stilla</a>.
+      </p>
+
+      <h3>Avslutat</h3>
+      <p>
+        Ett Projekt är Avslutat när alla dess Scopes står på Läge 100. Det följer bara Läge: ingen markerar ett Projekt som
+        Avslutat, och flyttas en Scope tillbaka är det Pågående igen.
+      </p>
+
+      <h3>Appetit</h3>
+      <p>
+        Appetit är den tid ett Projekt har fått, från Startdatum till Slutdatum. Den är en budget, inte en uppskattning.
+        Tiden ligger fast och det som får ge sig är omfånget: hellre en mindre lösning i tid än en större som drar över.
+      </p>
+
+      <h3>Över tid</h3>
+      <p>
+        Ett Projekt är Över tid när Slutdatum har passerat utan att det är Avslutat. Det blir inte Avslutat av att tiden
+        går ut. Då är frågan vad som kan strykas, inte hur mycket mer tid som behövs.
       </p>
     </section>
   </article>

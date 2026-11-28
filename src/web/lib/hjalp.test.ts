@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ANKARE, hjälpHref, KRÖNET, MIDDAGEN, stega } from "./hjalp.js";
+import { STILLA_EFTER_DAGAR } from "../../core/index.js";
+import { ANKARE, exempelScopes, hjälpHref, KRÖNET, MIDDAGEN, stega } from "./hjalp.js";
 
 describe("Middagen", () => {
   it("has six stages, each with a line of text", () => {
@@ -55,5 +56,26 @@ describe("section anchors", () => {
   it("links to the help page at a section", () => {
     expect(hjälpHref(ANKARE.läsaDiagrammet)).toBe("/hjalp#las-diagrammet");
     expect(hjälpHref()).toBe("/hjalp");
+  });
+});
+
+describe("the example Scopes for Läsa diagrammet", () => {
+  const EXEMPEL_SCOPES = exempelScopes(new Date("2026-11-28T12:00:00Z"));
+
+  it("stand on both Utforskar and Genomför", () => {
+    expect(EXEMPEL_SCOPES.some((s) => s.läge < KRÖNET)).toBe(true);
+    expect(EXEMPEL_SCOPES.some((s) => s.läge > KRÖNET)).toBe(true);
+  });
+
+  it("include exactly one Stilla, unmoved for more than 14 days", () => {
+    const stilla = EXEMPEL_SCOPES.filter((s) => s.stilla);
+    expect(stilla).toHaveLength(1);
+    expect(stilla[0]!.stillaDagar).toBeGreaterThan(STILLA_EFTER_DAGAR);
+    for (const s of EXEMPEL_SCOPES.filter((s) => !s.stilla)) expect(s.stillaDagar).toBeLessThanOrEqual(STILLA_EFTER_DAGAR);
+  });
+
+  it("have unique ids and names", () => {
+    expect(new Set(EXEMPEL_SCOPES.map((s) => s.id)).size).toBe(EXEMPEL_SCOPES.length);
+    expect(new Set(EXEMPEL_SCOPES.map((s) => s.namn)).size).toBe(EXEMPEL_SCOPES.length);
   });
 });

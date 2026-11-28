@@ -283,6 +283,59 @@ describe("Utan funktionsområde", () => {
   });
 });
 
+describe("Genomgång", () => {
+  it("serves the Genomgång for a Funktionsområde", async () => {
+    const { api, notion } = await start();
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    const ekonomi = await notion.funktionsområdeId("Ekonomi");
+    const svar = await api("GET", `/api/funktionsomraden/${ekonomi}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toEqual({
+      föregående: null,
+      nästa: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
+      position: { nummer: 1, antal: 2 },
+      grupp: "Ekonomi",
+    });
+  });
+
+  it("serves the Genomgång for a Projekt, and 404 for an unknown one", async () => {
+    const { api, notion } = await start();
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    const ekonomi = await notion.funktionsområdeId("Ekonomi");
+    const svar = await api("GET", `/api/projekt/${kassan}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toMatchObject({ föregående: { id: ekonomi }, nästa: null, position: { nummer: 2, antal: 2 } });
+    expect((await api("GET", "/api/projekt/saknas/genomgang")).status).toBe(404);
+    expect((await api("GET", "/api/funktionsomraden/saknas/genomgang")).status).toBe(404);
+  });
+
+  it("serves null for a Borttaget Projekt: its page shows no bar", async () => {
+    const { api, notion } = await start();
+    await notion.projekt("Kassan", "Ekonomi");
+    const moms = await notion.projekt("Moms", "Ekonomi");
+    await notion.avbocka("Moms");
+    const svar = await api("GET", `/api/projekt/${moms}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toBeNull();
+  });
+
+  it("serves the Genomgång for Utan funktionsområde, and 404 when every Projekt has a Funktionsområde", async () => {
+    const storage = createMemoryStorage();
+    const { api, notion } = await start(storage);
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    expect((await api("GET", "/api/utan-funktionsomrade/genomgang")).status).toBe(404);
+    await storage.saveProjekt({ id: "p1", namn: "Sökindex", skapad: "2026-11-01T10:00:00.000Z" });
+    const svar = await api("GET", "/api/utan-funktionsomrade/genomgang");
+    expect(svar.status).toBe(200);
+    expect(svar.body).toEqual({
+      föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
+      nästa: { typ: "projekt", id: "p1", namn: "Sökindex", avslutat: false },
+      position: { nummer: 3, antal: 4 },
+      grupp: "Utan funktionsområde",
+    });
+  });
+});
+
 describe("Scopes", () => {
   async function medProjekt() {
     const s = await start();
@@ -518,6 +571,22 @@ describe("stable links (#40)", () => {
       expect(await res.text(), path).toContain("<title>Finns inte längre · Apogee</title>");
     }
     expect((await get(`/f/${fo}`)).status).toBe(302);
+  });
+
+  it("serves the Utan funktionsområde page when a Projekt has no Funktionsområde, and 404 otherwise", async () => {
+    const storage = createMemoryStorage();
+    const { base, notion } = await start(storage);
+    await notion.projekt("Kassan", "Ekonomi");
+    const saknas = await fetch(`${base}/utan-funktionsomrade`);
+    expect(saknas.status).toBe(404);
+    expect(saknas.headers.get("content-type")).toMatch(/^text\/html/);
+    expect(await saknas.text()).toContain("<title>Finns inte längre · Apogee</title>");
+
+    await storage.saveProjekt({ id: "p1", namn: "Sökindex", skapad: "2026-11-01T10:00:00.000Z" });
+    const sida = await fetch(`${base}/utan-funktionsomrade`);
+    expect(sida.status).toBe(200);
+    expect(sida.headers.get("content-type")).toMatch(/^text\/html/);
+    expect(await sida.text()).toContain("<title>Utan funktionsområde · Apogee</title>");
   });
 
   it("renders Open Graph tags with the name, the Funktionsområde and a static image", async () => {

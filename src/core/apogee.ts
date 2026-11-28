@@ -1,6 +1,7 @@
 // The Apogee core's one public entry point. Every domain rule lives behind
 // these commands and queries; each area is its own module in ./apogee/.
 import { annonseraUppdateringar } from "./live.js";
+import { genomgång } from "./apogee/genomgang.js";
 import { historik } from "./apogee/historik.js";
 import { skapaKärna, type ApogeeDeps } from "./apogee/karna.js";
 import { notionSynk } from "./apogee/notion.js";
@@ -9,6 +10,7 @@ import { projektfält } from "./apogee/projektfalt.js";
 import { scopes } from "./apogee/scopes.js";
 import { struktur } from "./apogee/struktur.js";
 
+export type { GenomgångPlats, GenomgångSteg, GenomgångVy } from "./apogee/genomgang.js";
 export type { ApogeeDeps, Skrivkö } from "./apogee/karna.js";
 export type { SynkStatus } from "./apogee/notion.js";
 export type { Mål } from "./apogee/projektfalt.js";
@@ -48,6 +50,7 @@ export function createApogee({ storage: lagring, now, newId, notion, skrivkö }:
     ...scopes(k),
     ...projektfält(k),
     ...historik(k),
+    ...genomgång(k),
     ...notionSynk(k, notion, skrivkö),
   };
 }

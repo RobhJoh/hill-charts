@@ -7,7 +7,7 @@ Terms are the Swedish words used in the app.
 **Projekt**: A piece of work the organization tracks. Belongs to at most one Funktionsområde (and can be moved to another, or out of any). Has exactly one Hill chart.
 _Avoid_: Project
 
-**Genomgång**: A walk through every Funktionsområde and Projekt one at a time, as in a weekly review. Funktionsområden come in alphabetical order, each followed by its Projekt in alphabetical order, with Utan funktionsområde and its Projekt last. A Projekt or Funktionsområde that became Avslutat more than 7 days ago is left out; one that became Avslutat within the last 7 days stays in, after the others in its Funktionsområde. Borttagna are always left out. It has a first and a last step and does not wrap around.
+**Genomgång**: A walk through every Funktionsområde and Projekt one at a time, as in a weekly review. Funktionsområden come in name order (Swedish, with numbers by value: "Fas 2" before "Fas 10"), each followed by its Projekt in name order, with Utan funktionsområde and its Projekt last. A Projekt or Funktionsområde that became Avslutat more than 7 days ago is left out; one that became Avslutat within the last 7 days stays in, after the others in its Funktionsområde. Borttagna are always left out. It has a first and a last step and does not wrap around.
 _Avoid_: Bläddring, Rundtur, Visning
 
 **Utan funktionsområde**: Where the Projekt that belong to no Funktionsområde are listed. Not a Funktionsområde: it has no dates, no Funktionsansvarig, no status, is never Över tid and cannot be taken away.

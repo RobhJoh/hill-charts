@@ -3,6 +3,7 @@
   import { router, startaRouter } from "./lib/router.svelte.js";
   import Start from "./pages/Start.svelte";
   import Funktionsomrade from "./pages/Funktionsomrade.svelte";
+  import UtanFunktionsomrade from "./pages/UtanFunktionsomrade.svelte";
   import Projekt from "./pages/Projekt.svelte";
   import Personer from "./pages/Personer.svelte";
   import Stjarnkarta from "./pages/Stjarnkarta.svelte";
@@ -199,6 +200,8 @@
     <Start />
   {:else if route.sida === "funktionsområde"}
     {#key route.id}<Funktionsomrade id={route.id} />{/key}
+  {:else if route.sida === "utan-funktionsområde"}
+    <UtanFunktionsomrade />
   {:else if route.sida === "projekt"}
     {#key route.id}<Projekt id={route.id} />{/key}
   {:else if route.sida === "personer"}

@@ -8,7 +8,7 @@
   import ProjektCells from "../components/ProjektCells.svelte";
   import { api } from "../lib/api.js";
   import { signatur } from "../lib/signatur.svelte.js";
-  import { funktionsområdeHref } from "../lib/links.js";
+  import { funktionsområdeHref, UTAN_FUNKTIONSOMRÅDE_HREF } from "../lib/links.js";
   import StillaAntal from "../components/StillaAntal.svelte";
   import NotionStatus from "../components/NotionStatus.svelte";
   import { samladStatus } from "../lib/stilla.js";
@@ -181,10 +181,10 @@
       </section>
     {/each}
     {#if utan}
-      <!-- Not a Funktionsområde: no page, dates, status or Över tid of its own (GLOSSARY). -->
+      <!-- Not a Funktionsområde: no dates, status or Över tid of its own (GLOSSARY), but a page (#95). -->
       <section>
         <h2>
-          <span class="utan">Utan funktionsområde</span>
+          <a href={UTAN_FUNKTIONSOMRÅDE_HREF}>Utan funktionsområde<span class="pil"><ChevronHoger /></span></a>
           <span>{utan.projekt.length} Projekt</span>
         </h2>
         {#if utan.projekt.length > 0}<ProjektCells projekt={utan.projekt} />{/if}
@@ -211,10 +211,6 @@
   }
   h2 a {
     text-decoration: none;
-  }
-  h2 span.utan {
-    font: inherit;
-    color: var(--tx);
   }
   h2 a:hover {
     text-decoration: underline;

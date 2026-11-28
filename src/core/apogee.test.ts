@@ -150,6 +150,19 @@ describe("ordering", () => {
     expect(overview.map((f) => f.namn)).toEqual(["ekonomi", "Zebra", "Övrigt"]);
     expect(overview[0]!.projekt.map((p) => p.id)).toEqual([p2, p1]);
   });
+
+  it("puts numbers in name order by value: Projekt 2 before Projekt 10, in every list", async () => {
+    const { apogee, notion } = setup();
+    await notion.projekt("Projekt 10", "Område 10");
+    await notion.projekt("Projekt 2", "Område 10");
+    await notion.projekt("projekt 9", "Område 10");
+    await notion.projekt("X", "Område 2");
+    const overview = await apogee.overview();
+    expect(overview.map((f) => f.namn)).toEqual(["Område 2", "Område 10"]);
+    expect(overview[1]!.projekt.map((p) => p.namn)).toEqual(["Projekt 2", "projekt 9", "Projekt 10"]);
+    const fo = await apogee.getFunktionsområde(overview[1]!.id);
+    expect(fo.projekt.map((p) => p.namn)).toEqual(["Projekt 2", "projekt 9", "Projekt 10"]);
+  });
 });
 
 describe("renaming a Funktionsområde in Notion", () => {

@@ -6,6 +6,7 @@
   import { tick } from "svelte";
   import { felText } from "../lib/fel.js";
   import type { Förhandsvisning, HistorikRad, PersonVy, ProjektRad, ProjektVy } from "../../core/index.js";
+  import Genomgang from "../components/Genomgang.svelte";
   import HillChart from "../components/HillChart.svelte";
   import HistorikPanel from "../components/HistorikPanel.svelte";
   import MiniHill from "../components/MiniHill.svelte";
@@ -389,6 +390,7 @@
       </div>
     </aside>
     </div>
+    <Genomgang plats={{ typ: "projekt", id }} />
     {#if ångraToast}
       {@const { text, mål } = ångraToast}
       {#key mål}
@@ -410,7 +412,7 @@
   .projekt {
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr) minmax(320px, 360px);
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - 56px - var(--genomgang-h, 0px));
   }
   .grannar {
     border-right: 1px solid var(--line);
@@ -504,7 +506,7 @@
   .sido {
     position: sticky;
     top: 56px;
-    max-height: calc(100vh - 56px);
+    max-height: calc(100vh - 56px - var(--genomgang-h, 0px));
     overflow: auto;
     padding: 28px 22px;
   }

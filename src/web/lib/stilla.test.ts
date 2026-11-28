@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Översikt, ProjektRad } from "../../core/index.js";
-import { samladStatus, STILLA_FÖRKLARING, stillaI } from "./stilla.js";
+import { samladStatus, stillaFörklaring, stillaI } from "./stilla.js";
 
 const rad = (namn: string, extra: Partial<ProjektRad> = {}): ProjektRad => ({
   id: namn.toLowerCase(),
@@ -86,8 +86,9 @@ describe("samladStatus", () => {
 });
 
 describe("stilla wording", () => {
-  it("explains the word with the 14-day rule", () => {
-    expect(STILLA_FÖRKLARING).toBe("Ingen rörelse på över 14 dagar");
+  it("explains the word with the Stilla-gräns, singular for one day", () => {
+    expect(stillaFörklaring(6)).toBe("Ingen rörelse på över 6 dagar");
+    expect(stillaFörklaring(1)).toBe("Ingen rörelse på över 1 dag");
   });
 
   it("writes one Scope's stillness as 'stilla i N d'", () => {

@@ -98,6 +98,12 @@ export type PersonHändelse = {
   nyÄgare?: PersonId;
 };
 
+/** Settings for all of Apogee. A missing field means its default. */
+export type Inställningar = {
+  /** The Stilla-gräns, once someone has changed it: days, Signatur and time. */
+  stillaGräns?: { dagar: number; vem: PersonId; tid: string };
+};
+
 export type ScopeValues = {
   namn: string;
   läge: number; // 0–100

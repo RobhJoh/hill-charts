@@ -224,8 +224,8 @@ export function projektAvslutning(logg: readonly Uppdatering[]): ProjektAvslutni
   return { status, avslutat: status === "avslutat", avslutad: avslutadTid(logg) };
 }
 
-/** A Projekt's Hill chart and status from its Historik, against `nu`. */
-export function diagramVy(logg: Uppdatering[], personer: Person[], nu: Date): DiagramVy {
+/** A Projekt's Hill chart and status from its Historik, against `nu` and the Stilla-gräns in days. */
+export function diagramVy(logg: Uppdatering[], personer: Person[], nu: Date, stillaGräns: number): DiagramVy {
   const flyttad = senastFlyttad(logg);
   const diagram = Object.entries(nuvarande(logg));
   const { status, avslutat } = projektAvslutning(logg);
@@ -237,7 +237,7 @@ export function diagramVy(logg: Uppdatering[], personer: Person[], nu: Date): Di
       ägare: ägareVy(personer, s.ägare),
       flyttad: flyttad[scopeId]!,
       stillaDagar: dagarSedan(flyttad[scopeId]!, nu),
-      stilla: ärStilla(flyttad[scopeId]!, nu, s.läge, avslutat),
+      stilla: ärStilla(flyttad[scopeId]!, nu, s.läge, avslutat, stillaGräns),
     }))
     .sort((a, b) => b.läge - a.läge || efterNamn(a, b));
   return { scopes, status, avslutat };

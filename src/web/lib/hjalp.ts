@@ -79,8 +79,8 @@ export const middagScope = (läge: number, nu: Date): ScopeVy => ({
  * halves of the hill, one of them Stilla by the core's own rule. Always shown
  * labelled as an example.
  */
-export const exempelScopes = (nu: Date): ScopeVy[] =>
+export const exempelScopes = (nu: Date, stillaGräns: number): ScopeVy[] =>
   EXEMPEL.map((s) => {
     const flyttad = new Date(nu.getTime() - s.stillaDagar * DYGN_MS).toISOString();
-    return { ...s, ägare: exempelÄgare("Exempel"), flyttad, stilla: ärStilla(flyttad, nu, s.läge, false) };
+    return { ...s, ägare: exempelÄgare("Exempel"), flyttad, stilla: ärStilla(flyttad, nu, s.läge, false, stillaGräns) };
   });

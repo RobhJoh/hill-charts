@@ -1,13 +1,15 @@
 <script lang="ts">
   // A count of Stilla Scopes ("2 stilla") in the accent text colour, explained
   // by a title on hover and by hidden text for screen readers.
-  import { STILLA_FÖRKLARING } from "../lib/stilla.js";
+  import { stillaFörklaring } from "../lib/stilla.js";
+  import { stillaGräns } from "../lib/stillagrans.svelte.js";
 
   let { antal }: { antal: number } = $props();
+  const förklaring = $derived(stillaFörklaring(stillaGräns.dagar));
 </script>
 
-<span class="stilla" title={STILLA_FÖRKLARING}
-  >{antal} stilla<span class="sr">: {STILLA_FÖRKLARING.toLowerCase()}</span></span
+<span class="stilla" title={förklaring}
+  >{antal} stilla<span class="sr">: {förklaring.toLowerCase()}</span></span
 >
 
 <style>

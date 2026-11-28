@@ -19,6 +19,7 @@
   import Kugge from "./ikoner/Kugge.svelte";
   import ChevronNed from "./ikoner/ChevronNed.svelte";
   import { laddaPersoner, signatur } from "./lib/signatur.svelte.js";
+  import { laddaStillaGräns } from "./lib/stillagrans.svelte.js";
   import { tema } from "./lib/tema.svelte.js";
   import { initialer } from "./lib/initialer.js";
   import { stängVidKlickUtanför } from "./lib/popover.js";
@@ -32,6 +33,12 @@
 
   // Load Personer so the header can show the remembered Signatur.
   laddaPersoner().catch(() => {});
+
+  // The Stilla-gräns, fetched again on every page so a change shows on the next one.
+  $effect(() => {
+    void router.route;
+    laddaStillaGräns();
+  });
 
   // An edit held for a Signatur is thrown away when its page is left.
   $effect(() => {

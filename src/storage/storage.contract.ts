@@ -49,6 +49,16 @@ export function storageContract(name: string, makeFixture: () => Promise<Storage
       expect(await storage.readHistorik("p1")).toEqual([]);
     });
 
+    it("has no settings at first, then keeps saved settings across a reopen and returns copies", async () => {
+      const fixture = await makeFixture();
+      const { storage } = fixture;
+      expect(await storage.readInställningar()).toEqual({});
+      const stillaGräns = { dagar: 10, vem: "a1", tid: "2026-11-28T10:00:00.000Z" };
+      await storage.saveInställningar({ stillaGräns });
+      (await storage.readInställningar()).stillaGräns!.dagar = 99;
+      expect(await fixture.reopen().readInställningar()).toEqual({ stillaGräns });
+    });
+
     it("saves and lists Funktionsområden, replacing the whole set", async () => {
       const { storage } = await makeFixture();
       await storage.saveFunktionsområden([fo("f1", "Ekonomi"), fo("f2", "Plattform")]);

@@ -1,9 +1,10 @@
 // Stilla (GLOSSARY.md): the one word and its explanation, used the same way on
 // every page, and the overview's summary of what needs attention.
-import { STILLA_EFTER_DAGAR, type Översikt, type ProjektRad, type UtanFunktionsområdeVy } from "../../core/index.js";
+import type { Översikt, ProjektRad, UtanFunktionsområdeVy } from "../../core/index.js";
 
-/** The title and screen reader text of every stilla count. */
-export const STILLA_FÖRKLARING = `Ingen rörelse på över ${STILLA_EFTER_DAGAR} dagar`;
+/** The title and screen reader text of every stilla count, for a Stilla-gräns of `dagar`. */
+export const stillaFörklaring = (dagar: number): string =>
+  `Ingen rörelse på över ${dagar === 1 ? "1 dag" : `${dagar} dagar`}`;
 
 /** One Scope's stillness, short: "stilla i 21 d". */
 export const stillaI = (dagar: number): string => `stilla i ${dagar} d`;

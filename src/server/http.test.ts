@@ -217,6 +217,13 @@ describe("JSON API", () => {
   });
 });
 
+describe("Stilla-gräns", () => {
+  it("serves the Stilla-gräns, 6 days and never changed by default", async () => {
+    const { api } = await start();
+    expect(await api("GET", "/api/installningar/stilla")).toMatchObject({ status: 200, body: { dagar: 6, ändrad: null } });
+  });
+});
+
 describe("Hämta från Notion", () => {
   it("syncs now, waiting for the result, and reports when Apogee last fetched", async () => {
     const { api, apiAs, källa } = await start();

@@ -12,6 +12,7 @@ import type {
   PersonRad,
   PersonVy,
   ProjektVy,
+  StillaGränsVy,
   StjärnkartaVy,
   SynkStatus,
   Uppdatering,
@@ -62,6 +63,8 @@ export const api = {
   /** The Genomgång at a place: neighbours, position and group; null for a Borttaget place. */
   genomgång: (plats: GenomgångPlats) => call<GenomgångVy | null>("GET", genomgångApiPath(plats)),
   listPersoner: () => call<PersonVy[]>("GET", "/personer"),
+  /** The Stilla-gräns for all of Apogee, and who changed it last. */
+  stillaGräns: () => call<StillaGränsVy>("GET", "/installningar/stilla"),
 
   /** `vem` is null only when adding the first Person to an empty list. */
   createPerson: (namn: string, vem: string | null) => call<PersonVy>("POST", "/personer", { namn }, vem),

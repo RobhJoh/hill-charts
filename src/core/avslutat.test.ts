@@ -98,7 +98,7 @@ describe("Funktionsområde status, derived from its Projekt that are not Borttag
 const DAG = 86_400_000;
 
 describe("Stilla Scopes", () => {
-  it("a Scope is Stilla once strictly more than 14 days (14 × 24 h) pass without a Läge change", async () => {
+  it("a Scope is Stilla once strictly more than the default Stilla-gräns, 6 days (6 × 24 h), pass without a Läge change", async () => {
     const { apogee, notion, projekt, senare, scope } = await setup();
     await scope("Prislista", 30);
     const stilla = async () => {
@@ -106,12 +106,12 @@ describe("Stilla Scopes", () => {
       return [s!.stilla, s!.stillaDagar];
     };
     expect(await stilla()).toEqual([false, 0]);
-    senare(14 * DAG);
-    expect(await stilla()).toEqual([false, 14]);
+    senare(6 * DAG);
+    expect(await stilla()).toEqual([false, 6]);
     senare(1);
-    expect(await stilla()).toEqual([true, 14]);
+    expect(await stilla()).toEqual([true, 6]);
     senare(DAG);
-    expect(await stilla()).toEqual([true, 15]);
+    expect(await stilla()).toEqual([true, 7]);
   });
 
   it("renaming or a new Ägare is not movement; a Läge change is", async () => {
@@ -135,11 +135,11 @@ describe("Stilla Scopes", () => {
     ]);
   });
 
-  it("Scopes in an Inte påbörjat Projekt become Stilla after 14 days too", async () => {
+  it("Scopes in an Inte påbörjat Projekt become Stilla after the Stilla-gräns too", async () => {
     const { apogee, notion, projekt, senare, scope } = await setup();
     await scope("Prislista");
     await scope("Kvitton");
-    senare(14 * DAG + 1);
+    senare(6 * DAG + 1);
     const vy = await apogee.getProjekt(projekt);
     expect(vy.status).toBe("inte påbörjat");
     expect(vy.scopes.map((s) => s.stilla)).toEqual([true, true]);

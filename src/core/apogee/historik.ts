@@ -56,7 +56,7 @@ export function historik(k: Kärna) {
       const milstolparSkiljer = [...new Set([...milstolpeDå.keys(), ...milstolpeNu.keys()])].filter(
         (id) => !fältLika(milstolpeDå.get(id) ?? null, milstolpeNu.get(id) ?? null),
       );
-      const diagram = k.diagramVy(fram, personer);
+      const diagram = k.diagramVy(fram, personer, await k.stillaGräns());
       return {
         ...diagram,
         ...k.projektTidVy(p, fram, diagram.avslutat),

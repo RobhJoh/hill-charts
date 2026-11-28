@@ -5,6 +5,7 @@ import { DomainError } from "../errors.js";
 import type { NotionKälla } from "../notion.js";
 import type { Storage } from "../storage.js";
 import type { Funktionsområde, FunktionsområdeId, Person, PersonId, Projekt, ProjektId, Uppdatering, UppdateringId } from "../types.js";
+import { STANDARD_STILLA_GRÄNS } from "../status.js";
 import { requireSignatur } from "./regler.js";
 import { diagramVy, projektTidVy, type DiagramVy, type TidVy } from "./vyer.js";
 
@@ -70,9 +71,14 @@ export function skapaKärna({ storage, now, newId }: Pick<ApogeeDeps, "storage" 
       return u;
     },
 
-    /** A Projekt's Hill chart and status from its Historik, against the clock's "now". */
-    diagramVy(logg: Uppdatering[], personer: Person[]): DiagramVy {
-      return diagramVy(logg, personer, now());
+    /** The Stilla-gräns in days: the stored one, or the default. */
+    async stillaGräns(): Promise<number> {
+      return (await storage.readInställningar()).stillaGräns?.dagar ?? STANDARD_STILLA_GRÄNS;
+    },
+
+    /** A Projekt's Hill chart and status from its Historik, against the clock's "now" and the Stilla-gräns. */
+    diagramVy(logg: Uppdatering[], personer: Person[], stillaGräns: number): DiagramVy {
+      return diagramVy(logg, personer, now(), stillaGräns);
     },
 
     /** A Projekt's dates, Milstolpar (from its Historik) and countdown, against today. */

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { appendFile, mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Storage } from "../core/storage.js";
-import type { Funktionsområde, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "../core/types.js";
+import type { Funktionsområde, Inställningar, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "../core/types.js";
 
 /**
  * Storage as JSON files in one directory (ADR 0001):
@@ -10,6 +10,7 @@ import type { Funktionsområde, Person, PersonHändelse, Projekt, ProjektId, Upp
  *   funktionsomraden.json         all Funktionsområden
  *   personer.json                 all Personer
  *   personer.historik.jsonl       the Personer-historik, one change per line
+ *   installningar.json            the settings for all of Apogee
  *   projekt/<id>.json             one document per Projekt
  *   projekt/<id>.historik.jsonl   the Projekt's Historik, one Uppdatering per line
  *
@@ -24,6 +25,7 @@ export function createJsonFileStorage(dir: string): Storage {
   const foFile = join(dir, "funktionsomraden.json");
   const personerFile = join(dir, "personer.json");
   const personerHistorikFile = join(dir, "personer.historik.jsonl");
+  const inställningarFile = join(dir, "installningar.json");
   const projektFile = (id: ProjektId) => join(projektDir, `${id}.json`);
   const historikFile = (id: ProjektId) => join(projektDir, `${id}.historik.jsonl`);
 
@@ -62,6 +64,15 @@ export function createJsonFileStorage(dir: string): Storage {
     async readPersonerHistorik() {
       const text = await readText(personerHistorikFile);
       return text === undefined ? [] : parseLog<PersonHändelse>(text);
+    },
+
+    async readInställningar() {
+      const doc = await readDocument(inställningarFile);
+      return doc === undefined ? {} : upgradeInställningar(doc);
+    },
+
+    async saveInställningar(inställningar) {
+      await writeDocument(inställningarFile, { formatVersion: FORMAT_VERSION, inställningar });
     },
 
     async listProjekt() {
@@ -191,6 +202,11 @@ function versionOf(doc: unknown): number {
     return Number((doc as Doc).formatVersion);
   }
   return 0;
+}
+
+/** Settings were added at version 2, so there is nothing older to upgrade. */
+function upgradeInställningar(raw: unknown): Inställningar {
+  return (upgrade(raw, {}).inställningar ?? {}) as Inställningar;
 }
 
 function upgradeFunktionsområden(raw: unknown): Funktionsområde[] {

@@ -163,6 +163,9 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     if (method === "GET" && resource === "oversikt" && id === undefined) {
       return { status: 200, body: await apogee.overview() };
     }
+    if (resource === "installningar" && id === "stilla") {
+      if (method === "GET") return { status: 200, body: await apogee.stillaGräns() };
+    }
     if (method === "GET" && resource === "utan-funktionsomrade" && id === undefined) {
       return { status: 200, body: await apogee.utanFunktionsområde() };
     }

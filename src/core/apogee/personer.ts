@@ -9,6 +9,7 @@ import { namnFrån, requireLedigtNamn, requirePerson, requireSignatur, requireÄ
 import {
   efterNamn,
   personVy,
+  projektAvslutning,
   type PersonRad,
   type PersonRäkning,
   type PersonVy,
@@ -69,10 +70,11 @@ export function personer(k: Kärna) {
    */
   async function synligaDiagram(personer: Person[]): Promise<StjärnkartaProjekt[]> {
     const synliga = (await storage.listProjekt()).filter((p) => !p.borttagen).sort(efterNamn);
+    const stillaGräns = await k.stillaGräns();
     return Promise.all(
       synliga.map(async (p) => {
         const logg = await storage.readHistorik(p.id);
-        const { scopes, avslutat } = k.diagramVy(logg, personer);
+        const { scopes, avslutat } = k.diagramVy(logg, personer, stillaGräns);
         const { nedräkning, nästaMilstolpe, överTid } = k.projektTidVy(p, logg, avslutat);
         return { id: p.id, namn: p.namn, avslutat, nedräkning, nästaMilstolpe, överTid, scopes };
       }),
@@ -116,7 +118,7 @@ export function personer(k: Kärna) {
       const uppdateringar: Uppdatering[] = [];
       for (const p of await storage.listProjekt()) {
         const logg = await storage.readHistorik(p.id);
-        if (p.borttagen || k.diagramVy(logg, all).avslutat) continue;
+        if (p.borttagen || projektAvslutning(logg).avslutat) continue;
         const ändringar = Object.entries(nuvarande(logg))
           .filter(([, s]) => s.ägare === id)
           .map(([scopeId, före]) => ({ scopeId, före, efter: { ...före, ägare: mottagare } }));

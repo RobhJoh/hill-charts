@@ -3,6 +3,7 @@
 import { annonseraUppdateringar } from "./live.js";
 import { genomgång } from "./apogee/genomgang.js";
 import { historik } from "./apogee/historik.js";
+import { inställningar } from "./apogee/installningar.js";
 import { skapaKärna, type ApogeeDeps } from "./apogee/karna.js";
 import { notionSynk } from "./apogee/notion.js";
 import { personer } from "./apogee/personer.js";
@@ -11,6 +12,7 @@ import { scopes } from "./apogee/scopes.js";
 import { struktur } from "./apogee/struktur.js";
 
 export type { GenomgångPlats, GenomgångSteg, GenomgångVy } from "./apogee/genomgang.js";
+export type { StillaGränsVy } from "./apogee/installningar.js";
 export type { ApogeeDeps, Skrivkö } from "./apogee/karna.js";
 export type { SynkStatus } from "./apogee/notion.js";
 export type { Mål } from "./apogee/projektfalt.js";
@@ -51,6 +53,7 @@ export function createApogee({ storage: lagring, now, newId, notion, skrivkö }:
     ...projektfält(k),
     ...historik(k),
     ...genomgång(k),
+    ...inställningar(k),
     ...notionSynk(k, notion, skrivkö),
   };
 }

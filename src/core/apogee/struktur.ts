@@ -32,9 +32,9 @@ function borttagnaRader(projekt: Projekt[]): BorttagetProjekt[] {
 export function struktur(k: Kärna) {
   const { storage, now, signatur, requireFunktionsområde, requireProjekt } = k;
 
-  async function projektRad(p: Projekt, personer: Person[]): Promise<ProjektRad> {
+  async function projektRad(p: Projekt, personer: Person[], stillaGräns: number): Promise<ProjektRad> {
     const logg = await storage.readHistorik(p.id);
-    const { scopes } = k.diagramVy(logg, personer);
+    const { scopes } = k.diagramVy(logg, personer, stillaGräns);
     const { status, avslutat, avslutad } = projektAvslutning(logg);
     const { nedräkning, nästaMilstolpe, överTid } = k.projektTidVy(p, logg, avslutat);
     return {
@@ -52,13 +52,13 @@ export function struktur(k: Kärna) {
     };
   }
 
-  async function vy(fo: Funktionsområde, allProjekt: Projekt[], personer: Person[]): Promise<FunktionsområdeVy> {
+  async function vy(fo: Funktionsområde, allProjekt: Projekt[], personer: Person[], stillaGräns: number): Promise<FunktionsområdeVy> {
     const egna = allProjekt.filter((p) => p.funktionsområdeId === fo.id);
     const projekt = await Promise.all(
       egna
         .filter((p) => !p.borttagen)
         .sort(efterNamn)
-        .map((p) => projektRad(p, personer)),
+        .map((p) => projektRad(p, personer, stillaGräns)),
     );
     const borttagnaProjekt = borttagnaRader(egna);
     // Över tid while any Projekt is not Avslutat; "Avslutat" only once the
@@ -120,7 +120,8 @@ export function struktur(k: Kärna) {
         storage.listPersoner(),
       ]);
       const synliga = all.filter((fo) => !fo.borttagen).sort(efterNamn);
-      return Promise.all(synliga.map((fo) => vy(fo, allProjekt, personer)));
+      const stillaGräns = await k.stillaGräns();
+      return Promise.all(synliga.map((fo) => vy(fo, allProjekt, personer, stillaGräns)));
     },
 
     /**
@@ -133,8 +134,9 @@ export function struktur(k: Kärna) {
       const utan = allProjekt.filter((p) => p.funktionsområdeId === undefined);
       if (utan.length === 0) return null;
       const synliga = utan.filter((p) => !p.borttagen).sort(efterNamn);
+      const stillaGräns = await k.stillaGräns();
       return {
-        projekt: await Promise.all(synliga.map((p) => projektRad(p, personer))),
+        projekt: await Promise.all(synliga.map((p) => projektRad(p, personer, stillaGräns))),
         borttagnaProjekt: borttagnaRader(utan),
       };
     },
@@ -149,20 +151,21 @@ export function struktur(k: Kärna) {
       const borttagna = all
         .filter((fo) => fo.borttagen)
         .sort((a, b) => b.borttagen!.tid.localeCompare(a.borttagen!.tid) || efterNamn(a, b));
-      return Promise.all(borttagna.map((fo) => vy(fo, allProjekt, personer)));
+      const stillaGräns = await k.stillaGräns();
+      return Promise.all(borttagna.map((fo) => vy(fo, allProjekt, personer, stillaGräns)));
     },
 
     async getFunktionsområde(id: FunktionsområdeId): Promise<FunktionsområdeVy> {
       const fo = await requireFunktionsområde(id);
       const [allProjekt, personer] = await Promise.all([storage.listProjekt(), storage.listPersoner()]);
-      return vy(fo, allProjekt, personer);
+      return vy(fo, allProjekt, personer, await k.stillaGräns());
     },
 
     async getProjekt(id: ProjektId): Promise<ProjektVy> {
       const p = await requireProjekt(id);
       const fo = p.funktionsområdeId === undefined ? null : await requireFunktionsområde(p.funktionsområdeId);
       const [logg, personer] = await Promise.all([storage.readHistorik(id), storage.listPersoner()]);
-      const diagram = k.diagramVy(logg, personer);
+      const diagram = k.diagramVy(logg, personer, await k.stillaGräns());
       const tid = k.projektTidVy(p, logg, diagram.avslutat);
       return {
         id: p.id,

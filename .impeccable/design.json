@@ -1,32 +1,723 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T00:00:00Z",
+  "generatedAt": "2026-11-28T19:51:59Z",
   "title": "Design System: Apogee",
   "extensions": {
     "colorMeta": {
-      "natt-accent": { "role": "primary", "displayName": "Orangeröd accent (natt)", "canonical": "#f0602e" },
-      "dag-accent": { "role": "primary", "displayName": "Orangeröd accent (dag)", "canonical": "#c44a1c" },
-      "natt-klar": { "role": "secondary", "displayName": "Klar ljusblå (natt)", "canonical": "#8fc7ff" },
-      "dag-klar": { "role": "secondary", "displayName": "Klar ljusblå (dag)", "canonical": "#2f6fb8" },
-      "natt-bg": { "role": "neutral", "displayName": "Natthimmel", "canonical": "#081026" },
-      "dag-bg": { "role": "neutral", "displayName": "Daghimmel", "canonical": "#eef2f9" }
+      "natt-bg": {
+        "role": "neutral",
+        "displayName": "Natthimmel (natt)",
+        "canonical": "oklch(18.0% 0.047 266.5)",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2532",
+          "#3a4254",
+          "#566179",
+          "#75829f",
+          "#99a5bf",
+          "#bfc9df",
+          "#e7efff"
+        ]
+      },
+      "natt-panel": {
+        "role": "neutral",
+        "displayName": "Panel (natt)",
+        "canonical": "oklch(20.1% 0.058 266.5)",
+        "tonalRamp": [
+          "#070b14",
+          "#1e2535",
+          "#384259",
+          "#54617e",
+          "#7382a5",
+          "#97a5c5",
+          "#bdc9e5",
+          "#e5efff"
+        ]
+      },
+      "natt-chart": {
+        "role": "neutral",
+        "displayName": "Diagramgrund (natt)",
+        "canonical": "oklch(20.4% 0.056 266.3)",
+        "tonalRamp": [
+          "#070b14",
+          "#1e2535",
+          "#384258",
+          "#54617d",
+          "#7382a4",
+          "#97a5c4",
+          "#bdc9e4",
+          "#e5efff"
+        ]
+      },
+      "natt-line": {
+        "role": "neutral",
+        "displayName": "Linje (natt)",
+        "canonical": "oklch(32.5% 0.087 266.0)",
+        "tonalRamp": [
+          "#050a19",
+          "#1a243d",
+          "#324164",
+          "#4d608c",
+          "#6a81b6",
+          "#8fa4d4",
+          "#b7c9f2",
+          "#e0efff"
+        ]
+      },
+      "natt-grid": {
+        "role": "neutral",
+        "displayName": "Gradnät (natt)",
+        "canonical": "oklch(28.6% 0.075 265.2)",
+        "tonalRamp": [
+          "#060b17",
+          "#1b243a",
+          "#34415f",
+          "#4f6187",
+          "#6d82af",
+          "#92a5ce",
+          "#b9c9ec",
+          "#e1efff"
+        ]
+      },
+      "natt-tx": {
+        "role": "neutral",
+        "displayName": "Bläck (natt)",
+        "canonical": "oklch(95.5% 0.007 268.5)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#414245",
+          "#606165",
+          "#808287",
+          "#a3a5a9",
+          "#c8c9cc",
+          "#edeef1"
+        ]
+      },
+      "natt-mid": {
+        "role": "neutral",
+        "displayName": "Mellan (natt)",
+        "canonical": "oklch(77.7% 0.045 268.1)",
+        "tonalRamp": [
+          "#080b12",
+          "#202532",
+          "#3a4254",
+          "#586178",
+          "#77829e",
+          "#9ba5be",
+          "#c0c9df",
+          "#e7eeff"
+        ]
+      },
+      "natt-dim": {
+        "role": "neutral",
+        "displayName": "Dim (natt)",
+        "canonical": "oklch(69.4% 0.051 268.2)",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2533",
+          "#3a4156",
+          "#56617b",
+          "#7582a1",
+          "#99a5c1",
+          "#bfc9e1",
+          "#e6eeff"
+        ]
+      },
+      "natt-orbit": {
+        "role": "neutral",
+        "displayName": "Bana (natt)",
+        "canonical": "oklch(66.3% 0.075 267.6)",
+        "tonalRamp": [
+          "#060b17",
+          "#1c243a",
+          "#35415f",
+          "#516087",
+          "#6f81b0",
+          "#93a4ce",
+          "#bac9ed",
+          "#e2eeff"
+        ]
+      },
+      "natt-accent": {
+        "role": "primary",
+        "displayName": "Orangeröd accent (natt)",
+        "canonical": "oklch(66.7% 0.188 38.4)",
+        "tonalRamp": [
+          "#210000",
+          "#4c0500",
+          "#791a00",
+          "#a93200",
+          "#da4d16",
+          "#f87c55",
+          "#ffaa88",
+          "#ffd7bd"
+        ]
+      },
+      "natt-accent-on": {
+        "role": "primary",
+        "displayName": "Text på accent (natt)",
+        "canonical": "oklch(18.0% 0.047 266.5)",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2532",
+          "#3a4254",
+          "#566179",
+          "#75829f",
+          "#99a5bf",
+          "#bfc9df",
+          "#e7efff"
+        ]
+      },
+      "natt-accent-tx": {
+        "role": "primary",
+        "displayName": "Accenttext (natt)",
+        "canonical": "oklch(75.3% 0.155 41.6)",
+        "tonalRamp": [
+          "#1e0100",
+          "#451000",
+          "#702703",
+          "#9e4017",
+          "#cb5d2e",
+          "#ea8761",
+          "#ffb191",
+          "#ffddc3"
+        ]
+      },
+      "natt-klar": {
+        "role": "secondary",
+        "displayName": "Klar, ljusblå (natt)",
+        "canonical": "oklch(81.2% 0.099 249.1)",
+        "tonalRamp": [
+          "#010c1a",
+          "#0c273f",
+          "#214466",
+          "#376590",
+          "#5187bb",
+          "#7baad8",
+          "#a7cef5",
+          "#d4f2ff"
+        ]
+      },
+      "natt-sel": {
+        "role": "neutral",
+        "displayName": "Vald rad (natt)",
+        "canonical": "oklch(26.4% 0.077 265.9)",
+        "tonalRamp": [
+          "#060b17",
+          "#1b243a",
+          "#344160",
+          "#4f6088",
+          "#6d81b1",
+          "#92a5cf",
+          "#b9c9ee",
+          "#e1efff"
+        ]
+      },
+      "natt-star": {
+        "role": "neutral",
+        "displayName": "Bakgrundsstjärnor (natt)",
+        "canonical": "oklch(92.4% 0.022 265.8)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252b",
+          "#3e424b",
+          "#5c616c",
+          "#7c8290",
+          "#9fa5b1",
+          "#c4c9d3",
+          "#ebeef7"
+        ]
+      },
+      "natt-btn": {
+        "role": "neutral",
+        "displayName": "Kontur (natt)",
+        "canonical": "oklch(51.2% 0.100 268.9)",
+        "tonalRamp": [
+          "#050a1b",
+          "#1a2340",
+          "#324069",
+          "#4d5e93",
+          "#6a7fbe",
+          "#8fa3db",
+          "#b6c8f8",
+          "#dfeeff"
+        ]
+      },
+      "natt-halo": {
+        "role": "neutral",
+        "displayName": "Halo (natt)",
+        "canonical": "oklch(21.8% 0.061 266.3)",
+        "tonalRamp": [
+          "#070b15",
+          "#1d2536",
+          "#37425a",
+          "#536180",
+          "#7282a7",
+          "#96a5c6",
+          "#bcc9e6",
+          "#e4efff"
+        ]
+      },
+      "dag-bg": {
+        "role": "neutral",
+        "displayName": "Dagshimmel (dag)",
+        "canonical": "oklch(96.0% 0.010 261.8)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#404246",
+          "#5e6166",
+          "#7f8289",
+          "#a2a5ab",
+          "#c6c9ce",
+          "#eceef2"
+        ]
+      },
+      "dag-panel": {
+        "role": "neutral",
+        "displayName": "Panel (dag)",
+        "canonical": "oklch(97.9% 0.006 264.5)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#818286",
+          "#a3a5a8",
+          "#c8c9cc",
+          "#edeef1"
+        ]
+      },
+      "dag-chart": {
+        "role": "neutral",
+        "displayName": "Diagramgrund (dag)",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "dag-line": {
+        "role": "neutral",
+        "displayName": "Linje (dag)",
+        "canonical": "oklch(89.0% 0.022 263.2)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252b",
+          "#3d424b",
+          "#5b616d",
+          "#7b8390",
+          "#9fa5b1",
+          "#c4c9d4",
+          "#eaeff7"
+        ]
+      },
+      "dag-grid": {
+        "role": "neutral",
+        "displayName": "Gradnät (dag)",
+        "canonical": "oklch(93.9% 0.013 262.4)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#3f4247",
+          "#5e6168",
+          "#7e828a",
+          "#a1a5ac",
+          "#c6c9cf",
+          "#eceff3"
+        ]
+      },
+      "dag-tx": {
+        "role": "neutral",
+        "displayName": "Bläck (dag)",
+        "canonical": "oklch(22.8% 0.064 267.0)",
+        "tonalRamp": [
+          "#070b15",
+          "#1d2537",
+          "#37415b",
+          "#536181",
+          "#7182a9",
+          "#96a5c8",
+          "#bcc9e7",
+          "#e4eeff"
+        ]
+      },
+      "dag-mid": {
+        "role": "neutral",
+        "displayName": "Mellan (dag)",
+        "canonical": "oklch(46.2% 0.055 266.0)",
+        "tonalRamp": [
+          "#070b14",
+          "#1e2534",
+          "#384258",
+          "#54617d",
+          "#7382a4",
+          "#97a5c4",
+          "#bdc9e3",
+          "#e5efff"
+        ]
+      },
+      "dag-dim": {
+        "role": "neutral",
+        "displayName": "Dim (dag)",
+        "canonical": "oklch(52.5% 0.050 266.4)",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2533",
+          "#394256",
+          "#56617b",
+          "#7582a1",
+          "#99a5c1",
+          "#bfc9e1",
+          "#e6efff"
+        ]
+      },
+      "dag-orbit": {
+        "role": "neutral",
+        "displayName": "Bana (dag)",
+        "canonical": "oklch(60.2% 0.067 267.3)",
+        "tonalRamp": [
+          "#070b16",
+          "#1d2438",
+          "#36415c",
+          "#526083",
+          "#7081ab",
+          "#95a5ca",
+          "#bbc9e9",
+          "#e4eeff"
+        ]
+      },
+      "dag-accent": {
+        "role": "primary",
+        "displayName": "Orangeröd accent (dag)",
+        "canonical": "oklch(56.9% 0.166 38.9)",
+        "tonalRamp": [
+          "#1f0000",
+          "#480d00",
+          "#742301",
+          "#a23b14",
+          "#d1572c",
+          "#ef835f",
+          "#ffae90",
+          "#ffdbc2"
+        ]
+      },
+      "dag-accent-on": {
+        "role": "primary",
+        "displayName": "Text på accent (dag)",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "dag-accent-tx": {
+        "role": "primary",
+        "displayName": "Accenttext (dag)",
+        "canonical": "oklch(52.3% 0.154 37.8)",
+        "tonalRamp": [
+          "#1e0100",
+          "#461000",
+          "#71260d",
+          "#9e3f20",
+          "#cc5b37",
+          "#ea8667",
+          "#ffb096",
+          "#ffdcc6"
+        ]
+      },
+      "dag-klar": {
+        "role": "secondary",
+        "displayName": "Klar, blå (dag)",
+        "canonical": "oklch(53.7% 0.132 253.9)",
+        "tonalRamp": [
+          "#000b1f",
+          "#052548",
+          "#184373",
+          "#2d62a1",
+          "#4584ce",
+          "#72a8ea",
+          "#9fcdff",
+          "#cef2ff"
+        ]
+      },
+      "dag-sel": {
+        "role": "neutral",
+        "displayName": "Vald rad (dag)",
+        "canonical": "oklch(94.2% 0.017 264.5)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#23252a",
+          "#3f4249",
+          "#5d616a",
+          "#7d828d",
+          "#a0a5af",
+          "#c5c9d1",
+          "#ebeef5"
+        ]
+      },
+      "dag-star": {
+        "role": "neutral",
+        "displayName": "Bakgrundsstjärnor (dag)",
+        "canonical": "oklch(73.1% 0.048 266.0)",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2532",
+          "#394255",
+          "#566179",
+          "#75829f",
+          "#99a5bf",
+          "#bfc9e0",
+          "#e6efff"
+        ]
+      },
+      "dag-btn": {
+        "role": "neutral",
+        "displayName": "Kontur (dag)",
+        "canonical": "oklch(63.9% 0.050 264.7)",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2533",
+          "#384256",
+          "#55617b",
+          "#7482a1",
+          "#98a5c1",
+          "#bec9e1",
+          "#e6efff"
+        ]
+      },
+      "dag-halo": {
+        "role": "neutral",
+        "displayName": "Halo (dag)",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "`h1` på varje sida, namnet på Funktionsområdet eller Projektet."
+      },
+      "display-telefon": {
+        "displayName": "Display telefon",
+        "purpose": "Display under 900 px: h1 i 28 px."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "\"Apogee\" bredvid ✦ i sidhuvudet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Funktionsområdets rubrik på startsidan."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Brödtext och listor."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Knappar, fält, select."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Brödsmulor, metarader, nedräkning."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Små rubriker som \"Avslutade\", \"Signatur\", \"Läge\"."
+      },
+      "scope-etikett": {
+        "displayName": "Scope etikett",
+        "purpose": "Namnet vid stjärnan, med 4–5 px halo-kontur."
+      },
+      "scope-etikett-kompakt": {
+        "displayName": "Scope etikett kompakt",
+        "purpose": "Scope-etikett i kompakt ruta och på telefon (13 px)."
+      },
+      "axel": {
+        "displayName": "Axel",
+        "purpose": "Kullens halvor under baslinjen och Stjärnkartans storleksskala (13-pixelsregeln)."
+      }
     },
     "lageRamp": {
       "interpolation": "oklch",
-      "natt": [[0, "#ff7a4d"], [25, "#ffb36b"], [50, "#ffe7a8"], [75, "#a9c8ff"], [100, "#6f9fff"]],
-      "dag": [[0, "#d9481f"], [25, "#e08a1e"], [50, "#b8860b"], [62, "#6f86c8"], [75, "#5a86d6"], [100, "#2f5fc4"]]
+      "natt": [
+        [
+          0,
+          "#ff9550"
+        ],
+        [
+          25,
+          "#ffb86b"
+        ],
+        [
+          50,
+          "#ffe7a8"
+        ],
+        [
+          62,
+          "#bdd0ff"
+        ],
+        [
+          75,
+          "#a9c8ff"
+        ],
+        [
+          100,
+          "#6f9fff"
+        ]
+      ],
+      "dag": [
+        [
+          0,
+          "#c4580a"
+        ],
+        [
+          25,
+          "#bc7208"
+        ],
+        [
+          50,
+          "#b8860b"
+        ],
+        [
+          62,
+          "#6f86c8"
+        ],
+        [
+          75,
+          "#5a86d6"
+        ],
+        [
+          100,
+          "#2f5fc4"
+        ]
+      ]
     },
     "shadows": [
-      { "name": "flytande-panel", "value": "0 6px 24px rgb(0 0 0 / 0.25)", "purpose": "Popovers som Bädda in." },
-      { "name": "toast", "value": "0 6px 24px rgb(0 0 0 / 0.3)", "purpose": "Ångra-toasten." }
+      {
+        "name": "flytande-panel",
+        "value": "0 6px 24px rgb(0 0 0 / 0.25)",
+        "purpose": "Bädda in-panelen och andra popovers."
+      },
+      {
+        "name": "toast",
+        "value": "0 6px 24px rgb(0 0 0 / 0.3)",
+        "purpose": "Ångra-toasten."
+      }
     ],
     "motion": [
-      { "name": "glimt", "value": "300-400ms", "purpose": "Släpp som korsar 50 eller landar på 100; av under prefers-reduced-motion." }
+      {
+        "name": "ease-ut",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponentiell ease-out för all mikrorörelse; aldrig studs. Allt av under prefers-reduced-motion."
+      },
+      {
+        "name": "glimt",
+        "value": "350ms ease-out",
+        "purpose": "Släpp som korsar krönet (50); stjärnans glöd flammar en gång."
+      },
+      {
+        "name": "målring",
+        "value": "800ms ease-out",
+        "purpose": "Släpp på 100: en tunn ring vidgas och tonar ut."
+      },
+      {
+        "name": "glida",
+        "value": "600ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Stjärna som någon annan flyttat (live) eller som glider tillbaka efter ett osparat släpp."
+      },
+      {
+        "name": "rad-lyser",
+        "value": "1400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Scope-listans rad lyser upp och tonar tillbaka efter en flytt via live."
+      },
+      {
+        "name": "födas",
+        "value": "450ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Ny Scope: stjärnan tonar in och växer från 40 %."
+      },
+      {
+        "name": "tona",
+        "value": "200–320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Rader och stjärnor som tonar in eller ut."
+      },
+      {
+        "name": "tindra",
+        "value": "2800ms (upp ~0,8 s, lång avtoning)",
+        "purpose": "Släpp på Stjärnkartan: svagt, brett vitt sken och en kärna som vitnar lite."
+      },
+      {
+        "name": "sjunka",
+        "value": "140–160ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Menyer (Mer, Signatur) och Bädda in sjunker 4 px på plats."
+      },
+      {
+        "name": "stiga",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Toasten och Vem flyttade-remsan stiger 8 px på plats."
+      },
+      {
+        "name": "tema-byte",
+        "value": "300ms ease-out",
+        "purpose": "Färgerna tonar över vid byte av tema; ikonen vrids ett kvarts varv (300 ms)."
+      },
+      {
+        "name": "kvittens",
+        "value": "1200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Kopierad tonar in med en kort glöd."
+      },
+      {
+        "name": "fyll",
+        "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Nedräkningens stapel fylls från tom första gången."
+      },
+      {
+        "name": "omlopp",
+        "value": "1100ms linear infinite",
+        "purpose": "Liten kropp i omlopp på Hämta från Notion nu medan hämtningen pågår."
+      },
+      {
+        "name": "rita-bana",
+        "value": "1600ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Startsidans bana ritas in en gång; ✦ vid apogeum tänds efter 1,1 s (700 ms)."
+      }
     ],
     "breakpoints": [
-      { "name": "telefon", "value": "600px" },
-      { "name": "kompakt-diagram", "value": "900px" },
-      { "name": "tre-kolumner", "value": "1200px" }
+      {
+        "name": "telefon",
+        "value": "600px"
+      },
+      {
+        "name": "kompakt-diagram",
+        "value": "900px"
+      },
+      {
+        "name": "tre-kolumner",
+        "value": "1200px"
+      }
     ]
   },
   "components": [
@@ -36,34 +727,127 @@
       "refersTo": "button-primary",
       "description": "Högst en per vy; fylld accent med mörk text i natt.",
       "html": "<button class=\"ds-pr\">Ny Scope</button>",
-      "css": ".ds-pr { background: #f0602e; border: 1px solid #f0602e; color: #081026; font: 600 14px Barlow, system-ui, sans-serif; padding: 8px 14px; border-radius: 2px; }"
+      "css": ".ds-pr { background: var(--red, #f0602e); border: 1px solid var(--red, #f0602e); color: var(--red-on, #081026); font: 500 14px Barlow, system-ui, sans-serif; padding: 8px 14px; border-radius: 2px; cursor: pointer; } .ds-pr:focus-visible { outline: 2px solid var(--red, #f0602e); outline-offset: 2px; } .ds-pr[aria-pressed=true] { background: var(--sel, #13224a); border-color: var(--mid, #aab6d4); color: var(--tx, #eef0f5); }"
+    },
+    {
+      "name": "Standardknapp",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Transparent med 1 px kontur; konturen ljusnar vid hover.",
+      "html": "<button class=\"ds-btn\">Historik</button>",
+      "css": ".ds-btn { background: none; border: 1px solid var(--btn, #4f63a0); color: var(--tx, #eef0f5); font: 500 14px Barlow, system-ui, sans-serif; padding: 8px 14px; border-radius: 2px; cursor: pointer; } .ds-btn:hover { border-color: var(--mid, #aab6d4); } .ds-btn:focus-visible { outline: 2px solid var(--red, #f0602e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tyst knapp",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Alltid en svag ram, så att den aldrig läses som text eller länk.",
+      "html": "<button class=\"ds-quiet\">Ny Milstolpe</button>",
+      "css": ".ds-quiet { background: none; border: 1px solid color-mix(in oklab, var(--btn, #4f63a0) 55%, transparent); color: var(--mid, #aab6d4); font: 500 14px Barlow, system-ui, sans-serif; padding: 4px 9px; border-radius: 2px; cursor: pointer; } .ds-quiet:hover { color: var(--tx, #eef0f5); border-color: var(--mid, #aab6d4); } .ds-quiet:focus-visible { outline: 2px solid var(--red, #f0602e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Länk",
+      "kind": "custom",
+      "description": "Understruken i bleknad currentColor; strecket blir helt vid hover.",
+      "html": "<span class=\"ds-meta\">Inte påbörjat · <a class=\"ds-link\" href=\"#\">Ändra i Notion</a></span>",
+      "css": ".ds-meta { font: 400 14px Barlow, system-ui, sans-serif; color: var(--dim, #8f9cbd); } .ds-link { color: inherit; text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 0.22em; } .ds-link:hover { color: var(--tx, #eef0f5); text-decoration-color: currentColor; } .ds-link:focus-visible { outline: 2px solid var(--red, #f0602e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Fält",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Panelbakgrund, 1 px kontur, 2 px hörn; konturen blir --mid vid fokus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Scopets namn\">",
+      "css": ".ds-input { background: var(--panel, #0a1430); border: 1px solid var(--btn, #4f63a0); color: var(--tx, #eef0f5); font: 500 14px Barlow, system-ui, sans-serif; padding: 8px 10px; border-radius: 2px; } .ds-input::placeholder { color: var(--dim, #8f9cbd); } .ds-input:focus { outline: none; border-color: var(--mid, #aab6d4); } .ds-input:focus-visible { outline: 2px solid var(--red, #f0602e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Sidhuvud",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "✦ Apogee till vänster; länkar i --mid, aktiv sida med 2 px accentlinje i underkant.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-mk\" href=\"#\"><svg viewBox=\"0 0 22 22\" width=\"22\" height=\"22\" aria-hidden=\"true\"><path d=\"M11 1 L12.6 9.4 L21 11 L12.6 12.6 L11 21 L9.4 12.6 L1 11 L9.4 9.4Z\" fill=\"#f0602e\"/></svg>Apogee</a><span class=\"ds-r\"><a class=\"ds-n ds-aktiv\" href=\"#\">Mina Scopes</a><a class=\"ds-n\" href=\"#\">Personer</a></span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 28px; background: var(--bg, #081026); border-bottom: 1px solid var(--line, #1f3160); } .ds-mk { display: flex; align-items: center; gap: 8px; font: 700 22px Barlow, system-ui, sans-serif; color: var(--tx, #eef0f5); text-decoration: none; } .ds-r { display: flex; gap: 18px; height: 100%; } .ds-n { display: flex; align-items: center; font: 500 14px Barlow, system-ui, sans-serif; color: var(--mid, #aab6d4); text-decoration: none; } .ds-n:hover { color: var(--tx, #eef0f5); } .ds-aktiv { color: var(--tx, #eef0f5); box-shadow: inset 0 -2px 0 var(--red, #f0602e); }"
+    },
+    {
+      "name": "Projektcell",
+      "kind": "card",
+      "description": "Pågående Projekt: minikulle med svagt stjärnfält och horisontglöd, namn, status och nedräkning; banan ljusnar vid hover.",
+      "html": "<a class=\"ds-cell\" href=\"#\"><span class=\"ds-rymd\"><svg viewBox=\"0 0 180 50\" width=\"180\" height=\"50\" aria-hidden=\"true\"><circle cx=\"20\" cy=\"12\" r=\".7\" fill=\"#dfe6f5\" opacity=\".3\"/><circle cx=\"140\" cy=\"8\" r=\".6\" fill=\"#dfe6f5\" opacity=\".4\"/><path class=\"ds-bana\" d=\"M6,42 C50,42 60,10 90,10 S130,42 174,42\" fill=\"none\" stroke=\"#7f92c2\" stroke-width=\".8\" opacity=\".7\"/><circle cx=\"55\" cy=\"26\" r=\"6.5\" fill=\"#ffb86b\" opacity=\".16\"/><circle cx=\"55\" cy=\"26\" r=\"2.6\" fill=\"#ffb86b\"/><circle cx=\"128\" cy=\"24\" r=\"6.5\" fill=\"#a9c8ff\" opacity=\".16\"/><circle cx=\"128\" cy=\"24\" r=\"2.6\" fill=\"#a9c8ff\"/></svg></span><b>Sessionshantering</b><span class=\"ds-m\">Pågående · 2 Scopes</span><span class=\"ds-m\">12 dagar kvar</span></a>",
+      "css": ".ds-cell { display: block; width: 220px; padding: 14px 16px 12px; border: 1px solid var(--line, #1f3160); color: var(--tx, #eef0f5); text-decoration: none; font: 400 15px Barlow, system-ui, sans-serif; } .ds-cell:hover { background: var(--sel, #13224a); } .ds-rymd { display: block; margin: -4px -6px 8px; padding: 4px 6px 2px; background: radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in oklab, var(--orbit, #7f92c2) 14%, transparent), transparent 75%); } .ds-bana { transition: stroke .25s ease-out, opacity .25s ease-out; } .ds-cell:hover .ds-bana { stroke: var(--mid, #aab6d4); opacity: 1; } .ds-cell b { display: block; font-weight: 600; } .ds-m { display: block; font-size: 13px; color: var(--dim, #8f9cbd); }"
     },
     {
       "name": "Avslutat Projekt i lista",
       "kind": "custom",
       "description": "Ljusblå ✦, namn och datum i full kontrast.",
-      "html": "<a class=\"ds-avsl\"><span>✦</span><b>Onboarding-guide</b><i>Avslutat 12 nov.</i></a>",
-      "css": ".ds-avsl { display: flex; gap: 10px; align-items: baseline; padding: 8px 4px; background: #081026; color: #eef0f5; font: 400 15px Barlow, system-ui, sans-serif; } .ds-avsl span { color: #8fc7ff; font-size: 14px; } .ds-avsl b { font-weight: 600; } .ds-avsl i { font-style: normal; font-size: 13px; color: #8f9cbd; }"
+      "html": "<a class=\"ds-avsl\" href=\"#\"><span>✦</span><b>Onboarding-guide</b><i>Avslutat 12 nov.</i></a>",
+      "css": ".ds-avsl { display: flex; gap: 10px; align-items: baseline; padding: 8px 4px; border-bottom: 1px solid var(--line, #1f3160); color: var(--tx, #eef0f5); text-decoration: none; font: 400 15px Barlow, system-ui, sans-serif; } .ds-avsl:hover { background: var(--sel, #13224a); } .ds-avsl span { color: var(--klar, #8fc7ff); font-size: 14px; } .ds-avsl b { font-weight: 600; } .ds-avsl i { font-style: normal; font-size: 13px; color: var(--dim, #8f9cbd); }"
+    },
+    {
+      "name": "Nedräkning",
+      "kind": "custom",
+      "description": "Dagar kvar med en 4 px stapel som fylls från tom; Över tid i accent.",
+      "html": "<span class=\"ds-cd\"><span>12 dagar kvar</span><span class=\"ds-bar\"><span class=\"ds-fill\" style=\"width:62%\"></span></span></span> <span class=\"ds-cd\"><span class=\"ds-over\">Över tid · 19 dagar</span><span class=\"ds-bar\"><span class=\"ds-fill ds-of\" style=\"width:100%\"></span></span></span>",
+      "css": ".ds-cd { display: inline-flex; flex-direction: column; gap: 4px; min-width: 150px; margin-right: 18px; font: 400 14px Barlow, system-ui, sans-serif; color: var(--mid, #aab6d4); } .ds-bar { display: block; height: 4px; background: var(--grid, #18284f); } .ds-fill { display: block; height: 100%; background: var(--mid, #aab6d4); animation: ds-fyll .9s cubic-bezier(0.16, 1, 0.3, 1) .15s backwards; } .ds-of { background: var(--red, #f0602e); } .ds-over { color: var(--redtx, #ff8a5c); font-weight: 600; } @keyframes ds-fyll { from { width: 0; } } @media (prefers-reduced-motion: reduce) { .ds-fill { animation: none; } }"
     }
   ],
   "narrative": {
     "northStar": "Stjärnatlas",
-    "overview": "Varje Projekts Hill chart är en bit natthimmel: banan är kullen, varje Scope en stjärna vars färg är dess Läge. Gränssnittet runt kullen är tunt och stilla; karaktären bor i himlen, glöden och ✦-märket.",
+    "overview": "Apogee ritar varje Projekts Hill chart som en bit natthimmel: banan är kullen, varje Scope är en stjärna som rider på den, och stjärnans färg är dess Läge. Kullen är produkten; allt annat i gränssnittet är navigering fram till den och ska hålla sig stilla och tunt runt den. Gränssnittet är ett verktyg (Operate) som används på delad skärm i möten, i en Notion-embed och på telefon mellan mötena, så precision och läsbarhet på avstånd går före uttryck. Karaktären bor i detaljerna: den mörka himlen, glöden runt stjärnorna, ✦-märket.\n\nTvå teman delar samma struktur: **natt** (standard, djupblå himmel) och **dag** (kall, ljus papperston). Notion-embedden följer datorns tema (`prefers-color-scheme`) och byter bara bakgrund till rent vitt i dag-läge, så att den smälter in i Notions sida.\n\nDen här filen beskriver **målbilden** efter designrundan 2026-11-26 (`docs/design-review/2026-11-26/`). Där målvärdet skiljer sig från koden i dag står nuvarande värde inom parentes. Fas 1 och 2 i planen bygger mot den här filen.",
     "keyCharacteristics": [
-      "En accent för val, stilla och primär handling",
-      "Form före färg: ✦, heldragen och streckad ring",
-      "Läge läses på färgen, aldrig som procent",
-      "Barlow och tabellsiffror",
-      "Telefon: riktiga pixlar, alla etiketter, 44 px träffytor"
+      "Mörk, tät himmel med hårfina linjer; nästan inga ytor, inga skuggor utom för flytande lager.",
+      "En enda accent, orangeröd, för exakt tre saker: val, stilla och primär handling.",
+      "Läge läses på färgen (Läge-rampen), aldrig som procentstapel.",
+      "Form före färg: ✦, heldragen ring och streckad ring skiljer tillstånd åt, inte bara kulör.",
+      "Barlow i allt, tabellsiffror överallt.",
+      "På telefon ritas diagrammet i riktiga pixlar, med alla etiketter framme och 44 px träffytor."
     ],
     "rules": [
-      { "name": "Tre-användningsregeln", "body": "Accenten betyder val, stilla eller primär handling.", "section": "colors" },
-      { "name": "Form-före-färg-regeln", "body": "Vald och stilla skiljs från stjärnorna med form, inte bara kulör.", "section": "colors" },
-      { "name": "Klar-regeln", "body": "Ljusblå ✦ betyder Avslutat Projekt och bara det.", "section": "colors" },
-      { "name": "13-pixelsregeln", "body": "Ingen diagramtext under 13 px i skärmpixlar.", "section": "typography" },
-      { "name": "Ljus-inte-skugga-regeln", "body": "Det som är viktigt lyser, det lyfts inte.", "section": "elevation" }
+      {
+        "name": "Tre-användningsregeln",
+        "body": "Accenten betyder val, stilla eller primär handling. Inget annat. Fokusring och aktiv sida räknas som val (tryckt läge använder inte accenten, se Buttons), och det gör även på-läget för \"Visa inaktiva\" på Personer, som får aktiv sidas accentunderstrykning (#48). Över tid räknas som stilla (något kräver uppmärksamhet), och det gör även inbäddningens Appetit-stapel när Appetiten nästan är slut (#66). Båda undantagen är medvetna och beställda i ärendena. Den används inte för dekor, länkar, rubriker eller för att få en sällsynt handling att synas (Nytt Funktionsområde är en vanlig konturknapp). Beslut Q1 c.",
+        "section": "colors"
+      },
+      {
+        "name": "Form-före-färg-regeln",
+        "body": "Accenten och rampens uppförsfärger ligger nära varandra. Vald och stilla skiljs därför från stjärnorna med form: ✦ och heldragen ring för vald, streckad ring med mörk halo för stilla. Lägg aldrig till ett nytt tillstånd som bara skiljer sig i kulör.",
+        "section": "colors"
+      },
+      {
+        "name": "Klar-regeln",
+        "body": "Ljusblå ✦ betyder Avslutat Projekt och bara det. Den står i listor och grannlistor, och medvetet även före rubriken (h1) på ett Avslutat Projekts sida så att statusen syns tydligt (#62, ägarens not till Q8). Avslutade Projekt visas aldrig som stjärnor på Stjärnkartan.",
+        "section": "colors"
+      },
+      {
+        "name": "13-pixelsregeln",
+        "body": "Ingen text i ett diagram blir mindre än 13 px i skärmpixlar. Ett diagram som skulle skalas ner så att etiketter blir mindre ritas i stället om i riktiga pixlar (se Layout, Telefon).",
+        "section": "typography"
+      },
+      {
+        "name": "Ljus-inte-skugga-regeln",
+        "body": "Det som är viktigt lyser, det lyfts inte. En nyss flyttad stjärna är större (radie 9, 7,5 eller 5 efter dagar sedan senaste ändring); en sparad ändring får en kort ljuspuls, inte en skugga eller ett kort.",
+        "section": "elevation"
+      }
     ],
-    "dos": ["Do hämta Scopets färg ur Läge-rampen.", "Do märka vald Scope med ✦ och 2 px ring."],
-    "donts": ["Don't visa Läge som procent.", "Don't sätta vit text på natt-accenten."]
+    "dos": [
+      "Do hämta Scopets färg ur Läge-rampen i `hill.ts`, aldrig ur en token eller ett lagrat värde.",
+      "Do hålla accenten till val, stilla och primär handling, med `#081026` som text på natt-accenten.",
+      "Do märka vald Scope med ✦ och heldragen 2 px ring, och stilla med streckad ring och mörk halo.",
+      "Do märka Avslutade Projekt med ljusblå ✦ (`#8fc7ff` / `#2f6fb8`) och full textkontrast.",
+      "Do kalla kullens halvor \"Utforskar\" och \"Genomför\".",
+      "Do rita diagram på telefon i riktiga pixlar med 13 px etiketter, alla etiketter framme och 44 px träffytor.",
+      "Do använda domänorden ur `GLOSSARY.md` med stor bokstav: Funktionsområde, Projekt, Scope, Ägare, Läge, Signatur, Historik, Milstolpe, Appetit, Avslutat Projekt.",
+      "Do respektera `prefers-reduced-motion` för glimtar och pulser."
+    ],
+    "donts": [
+      "Don't visa Läge som procent eller förloppsstapel.",
+      "Don't sätta vit text på natt-accenten, eller annan text under 4,5:1.",
+      "Don't skilja två tillstånd enbart med kulör.",
+      "Don't visa Avslutade Projekt som stjärnor på Stjärnkartan, eller med minikarta i Funktionsområdets celler.",
+      "Don't tona ner hela rader eller celler för att visa Avslutat; tona bara stjärnor.",
+      "Don't skala ner det stora diagrammet så att text blir mindre än 13 px.",
+      "Don't låta sidhuvudet eller någon panel ge sidledsskroll på telefon.",
+      "Don't lägga till skuggor eller kort på vanliga ytor; skuggor bara på flytande lager.",
+      "Don't använda konfetti, ljud eller studsande animationer."
+    ]
   }
 }

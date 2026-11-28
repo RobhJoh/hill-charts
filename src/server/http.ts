@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, sep } from "node:path";
-import { DomainError, type Apogee, type Mål, type Skrivkö } from "../core/index.js";
+import { DomainError, type Apogee, type GenomgångPlats, type Mål, type Skrivkö } from "../core/index.js";
 import { attachLive } from "./live.js";
 import { medHuvud, sidaFrånPath, slåUpp } from "./sidor.js";
 
@@ -131,13 +131,9 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     if ((resource === "projekt" || resource === "funktionsomraden") && sub === "borttagen" && subId === undefined) {
       throw new HttpError(405, "notion", "Tas bort och kommer tillbaka i Notion");
     }
-    // The Genomgång at a place (read-only): GET /api/{projekt|funktionsomraden}/:id/genomgang.
-    if (method === "GET" && id !== undefined && sub === "genomgang" && subId === undefined) {
-      if (resource === "projekt") return { status: 200, body: await apogee.genomgång({ typ: "projekt", id }) };
-      if (resource === "funktionsomraden") {
-        return { status: 200, body: await apogee.genomgång({ typ: "funktionsområde", id }) };
-      }
-    }
+    // The Genomgång at a place (read-only); null for a Borttaget one.
+    const plats = genomgångsPlats(resource, id, sub, subId);
+    if (method === "GET" && plats) return { status: 200, body: await apogee.genomgång(plats) };
     if (resource === "projekt" && id !== undefined && sub !== undefined) {
       return projektDel(method, id, sub, subId, req, vem);
     }
@@ -169,10 +165,6 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     }
     if (method === "GET" && resource === "utan-funktionsomrade" && id === undefined) {
       return { status: 200, body: await apogee.utanFunktionsområde() };
-    }
-    // Its Genomgång (read-only): GET /api/utan-funktionsomrade/genomgang.
-    if (method === "GET" && resource === "utan-funktionsomrade" && id === "genomgang") {
-      return { status: 200, body: await apogee.genomgång({ typ: "utan-funktionsområde" }) };
     }
     if (resource === "funktionsomraden") {
       if (method === "GET" && id !== undefined) {
@@ -381,7 +373,7 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
       }
       const sida = sidaFrånPath(path);
       if (sida) {
-        const svar = await slåUpp(apogee, sida.slag, sida.id);
+        const svar = await slåUpp(apogee, sida);
         const href = svar.finns ? svar.href + (sida.embed ? "/embed" : "") : undefined;
         if (href !== undefined && href !== path) {
           const search = new URL(req.url ?? "/", "http://localhost").search;
@@ -466,6 +458,27 @@ function ägsAvNotion(
   if (subId !== undefined) return false;
   if (sub === undefined) return (method === "POST" && id === undefined) || (method === "PATCH" && id !== undefined);
   return sub === "datum" && id !== undefined && method === "PUT";
+}
+
+/**
+ * The place a Genomgång path names: /api/projekt/:id/genomgang,
+ * /api/funktionsomraden/:id/genomgang or /api/utan-funktionsomrade/genomgang;
+ * null for any other path.
+ */
+function genomgångsPlats(
+  resource: string | undefined,
+  id: string | undefined,
+  sub: string | undefined,
+  subId: string | undefined,
+): GenomgångPlats | null {
+  if (resource === "utan-funktionsomrade") {
+    // It has no id: its path is one segment shorter.
+    return id === "genomgang" && sub === undefined ? { typ: "utan-funktionsområde" } : null;
+  }
+  if (id === undefined || sub !== "genomgang" || subId !== undefined) return null;
+  if (resource === "projekt") return { typ: "projekt", id };
+  if (resource === "funktionsomraden") return { typ: "funktionsområde", id };
+  return null;
 }
 
 const HISTORIK_DELAR = new Set(["historik", "historikvy", "aterstallning", "angra"]);

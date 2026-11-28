@@ -5,11 +5,12 @@ import { datumVarningar, idagFrån, TOM_TIDSPLAN } from "../datum.js";
 import { DomainError } from "../errors.js";
 import type { Funktionsområde, FunktionsområdeId, Person, PersonId, Projekt, ProjektId } from "../types.js";
 import type { Kärna } from "./karna.js";
-import { avslutadTid, funktionsområdeStatus } from "../status.js";
+import { funktionsområdeStatus } from "../status.js";
 import { requireBekräftelse } from "./regler.js";
 import {
   borttagenVy,
   efterNamn,
+  projektAvslutning,
   tidVy,
   ägareVy,
   type BorttagetProjekt,
@@ -33,7 +34,8 @@ export function struktur(k: Kärna) {
 
   async function projektRad(p: Projekt, personer: Person[]): Promise<ProjektRad> {
     const logg = await storage.readHistorik(p.id);
-    const { scopes, status, avslutat } = k.diagramVy(logg, personer);
+    const { scopes } = k.diagramVy(logg, personer);
+    const { status, avslutat, avslutad } = projektAvslutning(logg);
     const { nedräkning, nästaMilstolpe, överTid } = k.projektTidVy(p, logg, avslutat);
     return {
       id: p.id,
@@ -41,7 +43,7 @@ export function struktur(k: Kärna) {
       status,
       notionStatus: p.notionStatus ?? null,
       avslutat,
-      avslutad: avslutadTid(logg),
+      avslutad,
       nedräkning,
       nästaMilstolpe,
       överTid,
@@ -171,7 +173,7 @@ export function struktur(k: Kärna) {
         projektledare: p.projektledare === undefined ? null : ägareVy(personer, p.projektledare),
         borttagen: p.borttagen ? borttagenVy(p.borttagen) : null,
         datumVarningar: datumVarningar(tid.tidsplan, fo?.tidsplan ?? TOM_TIDSPLAN),
-        avslutad: avslutadTid(logg),
+        avslutad: projektAvslutning(logg).avslutad,
         ...diagram,
         ...tid,
       };

@@ -12,7 +12,7 @@ export interface Tangent {
   mål: { tagName: string; isContentEditable: boolean } | null;
 }
 
-export type Steg = "nästa" | "föregående";
+export type Riktning = "nästa" | "föregående";
 
 const SKRIVFÄLT = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
@@ -22,7 +22,7 @@ const SKRIVFÄLT = new Set(["INPUT", "TEXTAREA", "SELECT"]);
  * a modifier is held (the browser's own shortcuts), the key went to a field,
  * or a dialog or popover is `öppen`.
  */
-export function stegFrånTangent(t: Tangent, öppen: boolean): Steg | null {
+export function stegFrånTangent(t: Tangent, öppen: boolean): Riktning | null {
   if (öppen || t.defaultPrevented) return null;
   if (t.altKey || t.ctrlKey || t.metaKey || t.shiftKey) return null;
   if (t.mål && (SKRIVFÄLT.has(t.mål.tagName.toUpperCase()) || t.mål.isContentEditable)) return null;

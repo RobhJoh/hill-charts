@@ -1,11 +1,11 @@
 // Genomgång: a fixed order through every Funktionsområde and Projekt, one
 // step at a time, as in the weekly review (GLOSSARY.md). Nothing is stored:
 // the order is derived from the structure and each Projekt's Historik.
-import { avslutadTid, DYGN_MS, projektStatus } from "../status.js";
-import { nuvarande } from "../diagram.js";
+import { DYGN_MS, funktionsområdeStatus, type Status } from "../status.js";
 import type { FunktionsområdeId, Projekt, ProjektId } from "../types.js";
+import { UTAN_FUNKTIONSOMRÅDE } from "../links.js";
 import type { Kärna } from "./karna.js";
-import { efterNamn } from "./vyer.js";
+import { efterNamn, projektAvslutning } from "./vyer.js";
 import { DomainError } from "../errors.js";
 
 /** Where in the Genomgång: a Funktionsområde's page, a Projekt's page, or Utan funktionsområde. */
@@ -15,13 +15,7 @@ export type GenomgångPlats =
   | { typ: "utan-funktionsområde" };
 
 /** One step of the Genomgång: the page a Föregående or Nästa link leads to. */
-export type GenomgångSteg = {
-  typ: GenomgångPlats["typ"];
-  /** Null for Utan funktionsområde. */
-  id: string | null;
-  namn: string;
-  avslutat: boolean;
-};
+export type GenomgångSteg = GenomgångPlats & { namn: string; avslutat: boolean };
 
 /** A place's neighbours and position in the Genomgång. */
 export type GenomgångVy = {
@@ -35,8 +29,6 @@ export type GenomgångVy = {
   grupp: string;
 };
 
-export const UTAN_FUNKTIONSOMRÅDE = "Utan funktionsområde";
-
 /** How long something Avslutat stays in the Genomgång: the last week. */
 const AVSLUTAT_KVAR_MS = 7 * DYGN_MS;
 
@@ -44,19 +36,26 @@ const AVSLUTAT_KVAR_MS = 7 * DYGN_MS;
  * A step in the full list, before what is not part of the Genomgång is left
  * out. `avslutad` is when it became Avslutat (null while not Avslutat).
  */
-type Rad = GenomgångSteg & { grupp: string; avslutad: string | null; ingår: boolean };
+type Rad = GenomgångSteg & { status: Status; grupp: string; avslutad: string | null; ingår: boolean };
 
 /** The latest of some ISO times; null when there are none. */
 const senast = (tider: (string | null)[]): string | null =>
   tider.reduce<string | null>((a, t) => (t !== null && (a === null || t > a) ? t : a), null);
+
+/** The same place: same typ and, where it has one, the same id. */
+const sammaPlats = (a: GenomgångPlats, b: GenomgångPlats): boolean =>
+  a.typ === b.typ && ("id" in a ? "id" in b && a.id === b.id : true);
+
+/** Just the step, without the list's bookkeeping. */
+function steg({ status: _s, grupp: _g, avslutad: _a, ingår: _i, ...s }: Rad): GenomgångSteg {
+  return s;
+}
 
 /** Utan funktionsområde's step (#95) is left out when none of its Projekt remains. */
 function utanKrävProjekt(rader: Rad[]): Rad[] {
   const kvar = rader.some((r) => r.typ === "projekt" && r.grupp === UTAN_FUNKTIONSOMRÅDE && r.ingår);
   return rader.map((r) => (r.typ === "utan-funktionsområde" ? { ...r, ingår: kvar } : r));
 }
-
-const TOM: Omit<GenomgångVy, "grupp"> = { föregående: null, nästa: null, position: null };
 
 export function genomgång(k: Kärna) {
   const { storage, now, requireFunktionsområde, requireProjekt } = k;
@@ -66,11 +65,8 @@ export function genomgång(k: Kärna) {
     avslutad === null || now().getTime() - Date.parse(avslutad) <= AVSLUTAT_KVAR_MS;
 
   async function projektRad(p: Projekt, grupp: string): Promise<Rad> {
-    const logg = await storage.readHistorik(p.id);
-    const lägen = Object.values(nuvarande(logg)).map((s) => s.läge);
-    const avslutat = projektStatus(lägen) === "avslutat";
-    const avslutad = avslutat ? avslutadTid(logg) : null;
-    return { typ: "projekt", id: p.id, namn: p.namn, avslutat, grupp, avslutad, ingår: ingår(avslutad) };
+    const { status, avslutat, avslutad } = projektAvslutning(await storage.readHistorik(p.id));
+    return { typ: "projekt", id: p.id, namn: p.namn, status, avslutat, grupp, avslutad, ingår: ingår(avslutad) };
   }
 
   /** A group's Projekt in Genomgång order: the not Avslutade first, then the Avslutade, each in name order. */
@@ -91,27 +87,28 @@ export function genomgång(k: Kärna) {
     const rader: Rad[] = [];
     for (const fo of allaFo.filter((f) => !f.borttagen).sort(efterNamn)) {
       const egna = await projektRader(projekt.filter((p) => p.funktionsområdeId === fo.id), fo.namn);
-      // Its status is Avslutat: it has Projekt and every one is Avslutat (status.ts).
-      // It became Avslutat when the last of them did.
-      const avslutat = egna.length > 0 && egna.every((p) => p.avslutat);
+      const status = funktionsområdeStatus(egna.map((p) => p.status));
+      const avslutat = status === "avslutat";
+      // It became Avslutat when the last of its Projekt did.
       const avslutad = avslutat ? senast(egna.map((p) => p.avslutad)) : null;
-      const steg: Rad = {
+      const fosteg: Rad = {
         typ: "funktionsområde",
         id: fo.id,
         namn: fo.namn,
+        status,
         avslutat,
         grupp: fo.namn,
         avslutad,
         ingår: ingår(avslutad),
       };
       // A Funktionsområde left out takes all its Projekt with it.
-      rader.push(steg, ...egna.map((p) => (steg.ingår ? p : { ...p, ingår: false })));
+      rader.push(fosteg, ...egna.map((p) => (fosteg.ingår ? p : { ...p, ingår: false })));
     }
     const utan = await projektRader(projekt.filter((p) => p.funktionsområdeId === undefined), UTAN_FUNKTIONSOMRÅDE);
     const utanSteg: Rad = {
       typ: "utan-funktionsområde",
-      id: null,
       namn: UTAN_FUNKTIONSOMRÅDE,
+      status: "inte påbörjat",
       avslutat: false,
       grupp: UTAN_FUNKTIONSOMRÅDE,
       avslutad: null,
@@ -124,30 +121,22 @@ export function genomgång(k: Kärna) {
   return {
     /**
      * The Genomgång at `plats`: its neighbouring steps, its position and its
-     * group. A Borttaget place has no neighbours and no position. An unknown
-     * id is the usual "finns-inte", and so is Utan funktionsområde when every
-     * Projekt has a Funktionsområde (it has no page then).
+     * group. A Borttaget place has none: null, and its page shows no bar.
+     * An unknown id is the usual "finns-inte", and so is Utan funktionsområde
+     * when every Projekt has a Funktionsområde (it has no page then).
      */
-    async genomgång(plats: GenomgångPlats): Promise<GenomgångVy> {
-      let id: string | null = null;
+    async genomgång(plats: GenomgångPlats): Promise<GenomgångVy | null> {
       if (plats.typ === "funktionsområde") {
-        const fo = await requireFunktionsområde(plats.id);
-        if (fo.borttagen) return { ...TOM, grupp: fo.namn };
-        id = fo.id;
+        if ((await requireFunktionsområde(plats.id)).borttagen) return null;
       } else if (plats.typ === "projekt") {
-        const p = await requireProjekt(plats.id);
-        if (p.borttagen) {
-          const fo = p.funktionsområdeId === undefined ? null : await requireFunktionsområde(p.funktionsområdeId);
-          return { ...TOM, grupp: fo?.namn ?? UTAN_FUNKTIONSOMRÅDE };
-        }
-        id = p.id;
+        if ((await requireProjekt(plats.id)).borttagen) return null;
       } else if (!(await storage.listProjekt()).some((p) => p.funktionsområdeId === undefined)) {
         throw new DomainError("finns-inte", "Alla Projekt har ett Funktionsområde");
       }
       const rader = await fullLista();
-      const i = rader.findIndex((r) => r.typ === plats.typ && r.id === id);
-      if (i === -1) return { ...TOM, grupp: UTAN_FUNKTIONSOMRÅDE };
-      const steg = ({ typ, id, namn, avslutat }: Rad): GenomgångSteg => ({ typ, id, namn, avslutat });
+      const i = rader.findIndex((r) => sammaPlats(r, plats));
+      // Every place not Borttaget is in the full list.
+      if (i === -1) throw new Error(`Genomgång: ${plats.typ} saknas i listan`);
       const före = rader.slice(0, i).findLast((r) => r.ingår);
       const efter = rader.slice(i + 1).find((r) => r.ingår);
       const ingående = rader.filter((r) => r.ingår);

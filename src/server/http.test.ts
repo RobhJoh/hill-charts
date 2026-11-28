@@ -309,6 +309,16 @@ describe("Genomgång", () => {
     expect((await api("GET", "/api/funktionsomraden/saknas/genomgang")).status).toBe(404);
   });
 
+  it("serves null for a Borttaget Projekt: its page shows no bar", async () => {
+    const { api, notion } = await start();
+    await notion.projekt("Kassan", "Ekonomi");
+    const moms = await notion.projekt("Moms", "Ekonomi");
+    await notion.avbocka("Moms");
+    const svar = await api("GET", `/api/projekt/${moms}/genomgang`);
+    expect(svar.status).toBe(200);
+    expect(svar.body).toBeNull();
+  });
+
   it("serves the Genomgång for Utan funktionsområde, and 404 when every Projekt has a Funktionsområde", async () => {
     const storage = createMemoryStorage();
     const { api, notion } = await start(storage);

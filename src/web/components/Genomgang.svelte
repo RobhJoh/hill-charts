@@ -11,20 +11,27 @@
   import PilVanster from "../ikoner/PilVanster.svelte";
   import Piltangenter from "./Piltangenter.svelte";
 
-  let { plats }: { plats: GenomgångPlats } = $props();
+  let {
+    plats,
+    egenKant = true,
+  }: {
+    plats: GenomgångPlats;
+    /** Draws its own top rule and the space above it; false where the page's row already draws them. */
+    egenKant?: boolean;
+  } = $props();
 
-  let g = $state<GenomgångVy | null>(null);
+  let vy = $state<GenomgångVy | null>(null);
 
   $effect(() => {
     const p = plats;
     let aktuell = true;
     api.genomgång(p).then(
       (svar) => {
-        if (aktuell) g = svar;
+        if (aktuell) vy = svar;
       },
       () => {
         // The bar is a convenience: without it the page still works.
-        if (aktuell) g = null;
+        if (aktuell) vy = null;
       },
     );
     return () => {
@@ -40,13 +47,13 @@
     <span class="avslutat">Avslutat</span>{/if}
 {/snippet}
 
-{#if g}
-  <Piltangenter {g} />
-  <nav class="genomgang" aria-label="Genomgång">
-    {#if g.föregående}
-      <a class="steg före" href={stegHref(g.föregående)}>
+{#if vy}
+  <Piltangenter genomgång={vy} />
+  <nav class="genomgang" class:egenKant aria-label="Genomgång">
+    {#if vy.föregående}
+      <a class="steg före" href={stegHref(vy.föregående)}>
         <PilVanster storlek={18} />
-        <span class="text"><span class="riktning">Föregående:</span> {@render granne(g.föregående)}</span>
+        <span class="text"><span class="riktning">Föregående:</span> {@render granne(vy.föregående)}</span>
       </a>
     {:else}
       <button type="button" class="steg före" disabled>
@@ -54,10 +61,10 @@
         <span class="text">Inget före, det här är första steget</span>
       </button>
     {/if}
-    <span class="plats">{platsText(g)}</span>
-    {#if g.nästa}
-      <a class="steg nästa" href={stegHref(g.nästa)}>
-        <span class="text"><span class="riktning">Nästa:</span> {@render granne(g.nästa)}</span>
+    <span class="plats">{platsText(vy)}</span>
+    {#if vy.nästa}
+      <a class="steg nästa" href={stegHref(vy.nästa)}>
+        <span class="text"><span class="riktning">Nästa:</span> {@render granne(vy.nästa)}</span>
         <PilHoger storlek={18} />
       </a>
     {:else}
@@ -75,8 +82,10 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 12px 20px;
-    margin-top: 48px;
     padding: 14px 0;
+  }
+  .egenKant {
+    margin-top: 48px;
     border-top: 1px solid var(--line);
   }
   .steg {

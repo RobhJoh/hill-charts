@@ -5,28 +5,38 @@
   // moves its Scope has already called preventDefault and keeps the key.
   import type { GenomgångVy } from "../../core/index.js";
   import { stegHref } from "../lib/genomgang.js";
-  import { stegFrånTangent } from "../lib/piltangenter.js";
+  import { stegFrånTangent, type Tangent } from "../lib/piltangenter.js";
   import { router } from "../lib/router.svelte.js";
   import { signatur } from "../lib/signatur.svelte.js";
 
-  let { g }: { g: Pick<GenomgångVy, "föregående" | "nästa"> } = $props();
+  let { genomgång }: { genomgång: Pick<GenomgångVy, "föregående" | "nästa"> } = $props();
 
-  // Open dialogs and popovers: Bädda in (modal <dialog>), Mer (role="menu"),
-  // the header's Signatur menu. Not [aria-expanded]: Historik rows use it too.
-  const ÖPPET_LAGER = 'dialog[open], [role="menu"], #signaturmeny';
+  // Open dialogs and popovers. Generic: any open <dialog>, modal or popover
+  // (so new ones block the keys too). Named: Mer (role="menu") and the
+  // header's Signatur menu. Not [aria-expanded]: Historik rows use it too.
+  const ÖPPET_LAGER = 'dialog[open], [aria-modal="true"], [role="menu"], #signaturmeny';
+
+  function öppetLager(): boolean {
+    if (signatur.frågar || document.querySelector(ÖPPET_LAGER) !== null) return true;
+    try {
+      return document.querySelector(":popover-open") !== null;
+    } catch {
+      return false; // A browser without the Popover API has no open popovers.
+    }
+  }
+
+  function tangentFrån(e: KeyboardEvent): Tangent {
+    const { key, defaultPrevented, altKey, ctrlKey, metaKey, shiftKey } = e;
+    const mål = e.target instanceof HTMLElement ? e.target : null;
+    return { key, defaultPrevented, altKey, ctrlKey, metaKey, shiftKey, mål };
+  }
 
   function tangent(e: KeyboardEvent) {
-    const mål = e.target instanceof HTMLElement ? e.target : null;
-    const öppen = signatur.frågar || document.querySelector(ÖPPET_LAGER) !== null;
-    const steg = stegFrånTangent({ ...pick(e), mål }, öppen);
-    const till = steg && g[steg];
+    const riktning = stegFrånTangent(tangentFrån(e), öppetLager());
+    const till = riktning && genomgång[riktning];
     if (!till) return; // At an end nothing happens.
     e.preventDefault();
     router.navigate(stegHref(till));
-  }
-
-  function pick({ key, defaultPrevented, altKey, ctrlKey, metaKey, shiftKey }: KeyboardEvent) {
-    return { key, defaultPrevented, altKey, ctrlKey, metaKey, shiftKey };
   }
 </script>
 

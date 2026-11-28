@@ -2,7 +2,7 @@
 // from stored records and a Projekt's Historik.
 import { nuvarande, senastFlyttad } from "../diagram.js";
 import { nedräkning, nästaMilstolpe, ärÖverTid, type Nedräkning, type NästaMilstolpe } from "../datum.js";
-import { dagarSedan, projektFält, projektStatus, ärStilla, type Status } from "../status.js";
+import { avslutadTid, dagarSedan, projektFält, projektStatus, ärStilla, type Status } from "../status.js";
 import type {
   Borttagen,
   Datum,
@@ -212,12 +212,23 @@ export function projektTidVy(p: Projekt, logg: Uppdatering[], avslutat: boolean,
   return tidVy({ startdatum: p.startdatum ?? null, slutdatum: p.slutdatum ?? null, milstolpar }, avslutat, idag);
 }
 
+/** A Projekt's status from its Historik, and when it last became Avslutat. */
+export type ProjektAvslutning = Pick<DiagramVy, "status" | "avslutat"> & {
+  /** ISO time it last became Avslutat; null while it is not. */
+  avslutad: string | null;
+};
+
+/** The one place a Projekt's status, Avslutat and Avslutat time are read from its Historik. */
+export function projektAvslutning(logg: readonly Uppdatering[]): ProjektAvslutning {
+  const status = projektStatus(Object.values(nuvarande(logg)).map((s) => s.läge));
+  return { status, avslutat: status === "avslutat", avslutad: avslutadTid(logg) };
+}
+
 /** A Projekt's Hill chart and status from its Historik, against `nu`. */
 export function diagramVy(logg: Uppdatering[], personer: Person[], nu: Date): DiagramVy {
   const flyttad = senastFlyttad(logg);
   const diagram = Object.entries(nuvarande(logg));
-  const status = projektStatus(diagram.map(([, s]) => s.läge));
-  const avslutat = status === "avslutat";
+  const { status, avslutat } = projektAvslutning(logg);
   const scopes = diagram
     .map(([scopeId, s]): ScopeVy => ({
       id: scopeId,

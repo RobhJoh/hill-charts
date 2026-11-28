@@ -390,7 +390,7 @@
       </div>
     </aside>
     </div>
-    <div class="genomgångsrad"><Genomgang plats={{ typ: "projekt", id }} /></div>
+    <div class="genomgångsrad"><Genomgang plats={{ typ: "projekt", id }} egenKant={false} /></div>
     {#if ångraToast}
       {@const { text, mål } = ångraToast}
       {#key mål}
@@ -501,10 +501,6 @@
   .genomgångsrad {
     padding: 0 28px 32px;
     border-top: 1px solid var(--line);
-  }
-  .genomgångsrad :global(.genomgang) {
-    margin-top: 0;
-    border-top: none;
   }
   aside {
     background: var(--panel);

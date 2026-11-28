@@ -34,8 +34,15 @@ export function idFrånSegment(segment: string): string {
   return decoded.split("-")[0] ?? "";
 }
 
+/** The name of the group of Projekt with no Funktionsområde, as pages and the Genomgång show it. */
+export const UTAN_FUNKTIONSOMRÅDE = "Utan funktionsområde";
+
 /** The Utan funktionsområde page's path (#95). */
 export const UTAN_FUNKTIONSOMRÅDE_HREF = "/utan-funktionsomrade";
+
+/** A path's non-empty segments are the Utan funktionsområde page's. */
+export const ärUtanFunktionsområde = (delar: readonly string[]): boolean =>
+  delar.length === 1 && "/" + delar[0] === UTAN_FUNKTIONSOMRÅDE_HREF;
 
 /** The help page's path (an SPA route; the server serves the app there). */
 export const HJÄLP = "/hjalp";

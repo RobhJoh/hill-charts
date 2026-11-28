@@ -18,6 +18,7 @@ import type {
   UtanFunktionsområdeVy,
   Översikt,
 } from "../../core/index.js";
+import { genomgångApiPath } from "./genomgang.js";
 
 export class ApiError extends Error {
   constructor(
@@ -58,16 +59,8 @@ export const api = {
   utanFunktionsområde: () => call<UtanFunktionsområdeVy | null>("GET", "/utan-funktionsomrade"),
   getFunktionsområde: (id: string) => call<FunktionsområdeVy>("GET", `/funktionsomraden/${enc(id)}`),
   getProjekt: (id: string) => call<ProjektVy>("GET", `/projekt/${enc(id)}`),
-  /** The Genomgång at a Funktionsområde or Projekt: neighbours, position and group. */
-  genomgång: (plats: GenomgångPlats) =>
-    call<GenomgångVy>(
-      "GET",
-      plats.typ === "projekt"
-        ? `/projekt/${enc(plats.id)}/genomgang`
-        : plats.typ === "funktionsområde"
-          ? `/funktionsomraden/${enc(plats.id)}/genomgang`
-          : "/utan-funktionsomrade/genomgang",
-    ),
+  /** The Genomgång at a place: neighbours, position and group; null for a Borttaget place. */
+  genomgång: (plats: GenomgångPlats) => call<GenomgångVy | null>("GET", genomgångApiPath(plats)),
   listPersoner: () => call<PersonVy[]>("GET", "/personer"),
 
   /** `vem` is null only when adding the first Person to an empty list. */

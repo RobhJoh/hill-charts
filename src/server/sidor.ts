@@ -9,7 +9,9 @@ import {
   idFrånSegment,
   personHref,
   projektHref,
+  UTAN_FUNKTIONSOMRÅDE,
   UTAN_FUNKTIONSOMRÅDE_HREF,
+  ärUtanFunktionsområde,
   type Apogee,
 } from "../core/index.js";
 
@@ -39,15 +41,19 @@ export const BORTTAGET = {
 export const OG_BILD = "/og.png";
 
 const SLAG = ["p", "f", "person"] as const;
-type Slag = (typeof SLAG)[number] | "utan";
+
+/** A page path: one with an id, or the Utan funktionsområde page, which has none. */
+export type SidPath =
+  | { slag: (typeof SLAG)[number]; id: string; embed: boolean }
+  | { slag: "utan"; embed: false };
 
 /**
  * The kind and id of a page path, or undefined if it is no such page.
  * `embed` marks a Projekt's Notion embed, `/p/<id>-<namn>/embed` (#43).
  */
-export function sidaFrånPath(path: string): { slag: Slag; id: string; embed: boolean } | undefined {
+export function sidaFrånPath(path: string): SidPath | undefined {
   const parts = path.split("/").filter(Boolean);
-  if (parts.length === 1 && "/" + parts[0] === UTAN_FUNKTIONSOMRÅDE_HREF) return { slag: "utan", id: "", embed: false };
+  if (ärUtanFunktionsområde(parts)) return { slag: "utan", embed: false };
   const embed = parts.length === 3 && parts[0] === "p" && parts[2] === "embed";
   if (parts.length !== 2 && !embed) return undefined;
   const slag = SLAG.find((s) => s === parts[0]);
@@ -55,19 +61,20 @@ export function sidaFrånPath(path: string): { slag: Slag; id: string; embed: bo
   return { slag, id: idFrånSegment(parts[1]!), embed };
 }
 
-export async function slåUpp(apogee: Apogee, slag: Slag, id: string): Promise<Sida> {
+export async function slåUpp(apogee: Apogee, sida: SidPath): Promise<Sida> {
   try {
-    if (slag === "utan") {
+    if (sida.slag === "utan") {
       const utan = await apogee.utanFunktionsområde();
       if (!utan) return { finns: false };
       return {
         finns: true,
         href: UTAN_FUNKTIONSOMRÅDE_HREF,
-        namn: "Utan funktionsområde",
-        beskrivning: `Utan funktionsområde · ${utan.projekt.length} Projekt`,
+        namn: UTAN_FUNKTIONSOMRÅDE,
+        beskrivning: `${UTAN_FUNKTIONSOMRÅDE} · ${utan.projekt.length} Projekt`,
         borttagen: false,
       };
     }
+    const { slag, id } = sida;
     if (slag === "p") {
       const p = await apogee.getProjekt(id);
       return {

@@ -1,7 +1,7 @@
 // Genomgång (#94): a fixed order through every Funktionsområde and Projekt.
 import { describe, expect, it } from "vitest";
 import { createApogee } from "./index.js";
-import type { GenomgångPlats, GenomgångSteg } from "./index.js";
+import type { GenomgångPlats } from "./index.js";
 import { createMemoryStorage } from "../storage/memory.js";
 import { createMemoryNotion } from "../notion/minne.js";
 import { notionStruktur } from "./test-struktur.js";
@@ -18,27 +18,27 @@ async function setup() {
   const notion = notionStruktur(apogee, källa, storage);
   const anna = (await apogee.createPerson("Anna", null)).id;
 
-  const platsFör = (s: GenomgångSteg): GenomgångPlats =>
-    s.typ === "funktionsområde"
-      ? { typ: "funktionsområde", id: s.id! }
-      : s.typ === "projekt"
-        ? { typ: "projekt", id: s.id! }
-        : { typ: "utan-funktionsområde" };
+  /** The Genomgång at a place that is not Borttaget. */
+  async function vid(plats: GenomgångPlats) {
+    const g = await apogee.genomgång(plats);
+    if (!g) throw new Error("Borttaget: no Genomgång");
+    return g;
+  }
 
   /** The whole Genomgång as names, walked from `start` back to the first step and on to the last. */
   async function ordning(start: GenomgångPlats): Promise<string[]> {
     let plats = start;
     for (;;) {
-      const g = await apogee.genomgång(plats);
+      const g = await vid(plats);
       if (!g.föregående) break;
-      plats = platsFör(g.föregående);
+      plats = g.föregående; // A step is a place.
     }
     const namn: string[] = [];
     for (;;) {
-      const g = await apogee.genomgång(plats);
+      const g = await vid(plats);
       namn.push(await namnPå(plats));
       if (!g.nästa) break;
-      plats = platsFör(g.nästa);
+      plats = g.nästa;
     }
     return namn;
   }
@@ -56,7 +56,7 @@ async function setup() {
     await apogee.moveScope(projekt, id, 100, anna);
     return id;
   }
-  return { apogee, storage, notion, anna, ordning, senare, avsluta };
+  return { apogee, storage, notion, anna, vid, ordning, senare, avsluta };
 }
 
 describe("Genomgång order", () => {
@@ -125,12 +125,12 @@ describe("Genomgång order", () => {
   });
 
   it("counts Avslutade Projekt as ordinary steps, marked Avslutat", async () => {
-    const { apogee, notion, anna } = await setup();
+    const { apogee, vid, notion, anna } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const moms = await notion.projekt("Moms", "Ekonomi");
     const { id } = await apogee.addScope(moms, { namn: "Deklaration", ägare: anna }, anna);
     await apogee.moveScope(moms, id, 100, anna);
-    expect((await apogee.genomgång({ typ: "projekt", id: kassan })).nästa).toEqual({
+    expect((await vid({ typ: "projekt", id: kassan })).nästa).toEqual({
       typ: "projekt",
       id: moms,
       namn: "Moms",
@@ -141,52 +141,56 @@ describe("Genomgång order", () => {
 
 describe("Genomgång at a place", () => {
   it("gives the neighbours, the position and the group", async () => {
-    const { apogee, notion } = await setup();
+    const { apogee, vid, notion } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const bokslut = await notion.projekt("Bokslut", "Ekonomi");
     const ekonomi = await notion.funktionsområdeId("Ekonomi");
     const sök = await notion.projekt("Sök", "Plattform");
     const plattform = await notion.funktionsområdeId("Plattform");
 
-    expect(await apogee.genomgång({ typ: "projekt", id: kassan })).toEqual({
+    expect(await vid({ typ: "projekt", id: kassan })).toEqual({
       föregående: { typ: "projekt", id: bokslut, namn: "Bokslut", avslutat: false },
       nästa: { typ: "funktionsområde", id: plattform, namn: "Plattform", avslutat: false },
       position: { nummer: 3, antal: 5 },
       grupp: "Ekonomi",
     });
-    expect(await apogee.genomgång({ typ: "funktionsområde", id: plattform })).toMatchObject({
+    expect(await vid({ typ: "funktionsområde", id: plattform })).toMatchObject({
       position: { nummer: 4, antal: 5 },
       grupp: "Plattform",
       nästa: { id: sök },
     });
-    expect((await apogee.genomgång({ typ: "funktionsområde", id: ekonomi })).grupp).toBe("Ekonomi");
+    expect((await vid({ typ: "funktionsområde", id: ekonomi })).grupp).toBe("Ekonomi");
   });
 
   it("stops at both ends instead of wrapping around", async () => {
-    const { apogee, notion } = await setup();
+    const { apogee, vid, notion } = await setup();
     await notion.projekt("Kassan", "Ekonomi");
     const ekonomi = await notion.funktionsområdeId("Ekonomi");
     const sök = await notion.projekt("Sök");
 
-    const först = await apogee.genomgång({ typ: "funktionsområde", id: ekonomi });
+    const först = await vid({ typ: "funktionsområde", id: ekonomi });
     expect(först.föregående).toBeNull();
     expect(först.position).toEqual({ nummer: 1, antal: 4 });
-    const sist = await apogee.genomgång({ typ: "projekt", id: sök });
+    const sist = await vid({ typ: "projekt", id: sök });
     expect(sist.nästa).toBeNull();
     expect(sist).toMatchObject({ position: { nummer: 4, antal: 4 }, grupp: "Utan funktionsområde" });
   });
 
-  it("a Borttaget Projekt has no neighbours and no position", async () => {
+  it("a Borttaget Projekt has no Genomgång (its page shows no bar)", async () => {
     const { apogee, notion } = await setup();
     await notion.projekt("Kassan", "Ekonomi");
     const moms = await notion.projekt("Moms", "Ekonomi");
     await notion.avbocka("Moms");
-    expect(await apogee.genomgång({ typ: "projekt", id: moms })).toEqual({
-      föregående: null,
-      nästa: null,
-      position: null,
-      grupp: "Ekonomi",
-    });
+    expect(await apogee.genomgång({ typ: "projekt", id: moms })).toBeNull();
+  });
+
+  it("a Borttaget Funktionsområde has no Genomgång (its page shows no bar)", async () => {
+    const { apogee, notion } = await setup();
+    await notion.projekt("Kassan", "Ekonomi");
+    await notion.projekt("Sök", "Plattform");
+    const plattform = await notion.funktionsområdeId("Plattform");
+    await notion.avbocka("Sök"); // Plattform's last Projekt: Plattform becomes Borttaget too
+    expect(await apogee.genomgång({ typ: "funktionsområde", id: plattform })).toBeNull();
   });
 
   it("an unknown id is not found", async () => {
@@ -200,32 +204,31 @@ describe("Genomgång at a place", () => {
 
 describe("Utan funktionsområde in the Genomgång (#95)", () => {
   it("is its own step after the last Funktionsområde's Projekt and before its own Projekt", async () => {
-    const { apogee, notion } = await setup();
+    const { apogee, vid, notion } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const arkiv = await notion.projekt("Arkiv");
 
-    expect(await apogee.genomgång({ typ: "utan-funktionsområde" })).toEqual({
+    expect(await vid({ typ: "utan-funktionsområde" })).toEqual({
       föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
       nästa: { typ: "projekt", id: arkiv, namn: "Arkiv", avslutat: false },
       position: { nummer: 3, antal: 4 },
       grupp: "Utan funktionsområde",
     });
-    expect((await apogee.genomgång({ typ: "projekt", id: kassan })).nästa).toEqual({
+    expect((await vid({ typ: "projekt", id: kassan })).nästa).toEqual({
       typ: "utan-funktionsområde",
-      id: null,
       namn: "Utan funktionsområde",
       avslutat: false,
     });
   });
 
   it("is left out when it has no Projekt", async () => {
-    const { apogee, notion, ordning } = await setup();
+    const { apogee, vid, notion, ordning } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     await notion.projekt("Arkiv");
     await notion.avbocka("Arkiv");
     expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Ekonomi", "Kassan"]);
     // Its page still exists (it lists the Borttagna Projekt): outside the Genomgång.
-    expect(await apogee.genomgång({ typ: "utan-funktionsområde" })).toEqual({
+    expect(await vid({ typ: "utan-funktionsområde" })).toEqual({
       föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
       nästa: null,
       position: null,
@@ -234,13 +237,13 @@ describe("Utan funktionsområde in the Genomgång (#95)", () => {
   });
 
   it("is not found when every Projekt has a Funktionsområde", async () => {
-    const { apogee, notion } = await setup();
+    const { apogee, vid, notion } = await setup();
     await notion.projekt("Kassan", "Ekonomi");
     await expect(apogee.genomgång({ typ: "utan-funktionsområde" })).rejects.toMatchObject({ code: "finns-inte" });
   });
 
   it("is left out when none of its Projekt is included, such as all Avslutat more than 7 days ago", async () => {
-    const { apogee, notion, ordning, senare, avsluta } = await setup();
+    const { apogee, vid, notion, ordning, senare, avsluta } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     await avsluta(await notion.projekt("Arkiv"));
     await avsluta(await notion.projekt("Gallring"));
@@ -254,7 +257,7 @@ describe("Utan funktionsområde in the Genomgång (#95)", () => {
     ]);
     senare(2);
     expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Ekonomi", "Kassan"]);
-    expect(await apogee.genomgång({ typ: "utan-funktionsområde" })).toEqual({
+    expect(await vid({ typ: "utan-funktionsområde" })).toEqual({
       föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
       nästa: null,
       position: null,
@@ -265,14 +268,25 @@ describe("Utan funktionsområde in the Genomgång (#95)", () => {
 
 describe("Avslutade in the Genomgång", () => {
   it("keeps a Projekt Avslutat 6 days ago, after the others in its Funktionsområde, marked Avslutat", async () => {
-    const { apogee, notion, ordning, senare, avsluta } = await setup();
+    const { apogee, vid, notion, ordning, senare, avsluta } = await setup();
     const arkiv = await notion.projekt("Arkiv", "Ekonomi");
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     await notion.projekt("Sök", "Plattform");
     await avsluta(arkiv);
     senare(6);
     expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Ekonomi", "Kassan", "Arkiv", "Plattform", "Sök"]);
-    expect((await apogee.genomgång({ typ: "projekt", id: kassan })).nästa).toMatchObject({ namn: "Arkiv", avslutat: true });
+    expect((await vid({ typ: "projekt", id: kassan })).nästa).toMatchObject({ namn: "Arkiv", avslutat: true });
+  });
+
+  it("keeps a Projekt Avslutat exactly 7 × 24 hours ago: only more than that is left out", async () => {
+    const { notion, ordning, senare, avsluta } = await setup();
+    const arkiv = await notion.projekt("Arkiv", "Ekonomi");
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    await avsluta(arkiv);
+    senare(7);
+    expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Ekonomi", "Kassan", "Arkiv"]);
+    senare(1 / DAG); // one millisecond more
+    expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Ekonomi", "Kassan"]);
   });
 
   it("leaves out a Projekt Avslutat 8 days ago", async () => {
@@ -285,7 +299,7 @@ describe("Avslutade in the Genomgång", () => {
   });
 
   it("counts from the latest time when a Projekt was re-opened and Avslutat again", async () => {
-    const { apogee, notion, anna, ordning, senare, avsluta } = await setup();
+    const { apogee, vid, notion, anna, ordning, senare, avsluta } = await setup();
     const arkiv = await notion.projekt("Arkiv", "Ekonomi");
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const sista = await avsluta(arkiv);
@@ -300,7 +314,7 @@ describe("Avslutade in the Genomgång", () => {
   });
 
   it("keeps a Funktionsområde that became Avslutat in the last 7 days, from its latest Projekt", async () => {
-    const { apogee, notion, ordning, senare, avsluta } = await setup();
+    const { apogee, vid, notion, ordning, senare, avsluta } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const arkiv = await notion.projekt("Arkiv", "Arkivering");
     const gallring = await notion.projekt("Gallring", "Arkivering");
@@ -310,7 +324,7 @@ describe("Avslutade in the Genomgång", () => {
     await avsluta(arkiv);
     senare(6); // Gallring 11 days ago, Arkiv and so Arkivering 6 days ago
     expect(await ordning({ typ: "projekt", id: kassan })).toEqual(["Arkivering", "Arkiv", "Ekonomi", "Kassan"]);
-    expect((await apogee.genomgång({ typ: "projekt", id: arkiv })).föregående).toEqual({
+    expect((await vid({ typ: "projekt", id: arkiv })).föregående).toEqual({
       typ: "funktionsområde",
       id: arkivering,
       namn: "Arkivering",
@@ -329,7 +343,7 @@ describe("Avslutade in the Genomgång", () => {
   });
 
   it("gives a place outside the Genomgång the nearest included steps around where it would be, and no position", async () => {
-    const { apogee, notion, senare, avsluta } = await setup();
+    const { apogee, vid, notion, senare, avsluta } = await setup();
     const kassan = await notion.projekt("Kassan", "Ekonomi");
     const arkiv = await notion.projekt("Arkiv", "Ekonomi");
     const moms = await notion.projekt("Moms", "Ekonomi");
@@ -343,24 +357,24 @@ describe("Avslutade in the Genomgång", () => {
     await avsluta(arkiv);
     senare(7.5); // Moms and Förvaring 8½ days ago, Arkiv 7½ days ago: all left out
     // Full list: Ekonomi, Kassan, Arkiv, Moms, Förvaring, Gallring, Plattform, Sök
-    expect(await apogee.genomgång({ typ: "projekt", id: moms })).toEqual({
+    expect(await vid({ typ: "projekt", id: moms })).toEqual({
       föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
       nästa: { typ: "funktionsområde", id: plattform, namn: "Plattform", avslutat: false },
       position: null,
       grupp: "Ekonomi",
     });
-    expect(await apogee.genomgång({ typ: "funktionsområde", id: förvaring })).toMatchObject({
+    expect(await vid({ typ: "funktionsområde", id: förvaring })).toMatchObject({
       föregående: { id: kassan },
       nästa: { id: plattform },
       position: null,
       grupp: "Förvaring",
     });
-    expect(await apogee.genomgång({ typ: "projekt", id: gallring })).toMatchObject({
+    expect(await vid({ typ: "projekt", id: gallring })).toMatchObject({
       föregående: { id: kassan },
       nästa: { id: plattform },
       position: null,
       grupp: "Förvaring",
     });
-    expect((await apogee.genomgång({ typ: "projekt", id: sök })).position).toEqual({ nummer: 4, antal: 4 });
+    expect((await vid({ typ: "projekt", id: sök })).position).toEqual({ nummer: 4, antal: 4 });
   });
 });

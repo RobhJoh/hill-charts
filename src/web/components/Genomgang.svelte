@@ -9,6 +9,7 @@
   import { platsText, stegHref } from "../lib/genomgang.js";
   import PilHoger from "../ikoner/PilHoger.svelte";
   import PilVanster from "../ikoner/PilVanster.svelte";
+  import Piltangenter from "./Piltangenter.svelte";
 
   let { plats }: { plats: GenomgångPlats } = $props();
 
@@ -40,6 +41,7 @@
 {/snippet}
 
 {#if g}
+  <Piltangenter {g} />
   <nav class="genomgang" aria-label="Genomgång">
     {#if g.föregående}
       <a class="steg före" href={stegHref(g.föregående)}>

@@ -53,6 +53,15 @@ describe("a Projekt without a Funktionsområde", () => {
     ]);
   });
 
+  it("lists Utan funktionsområde's Projekt in numeric name order", async () => {
+    const { apogee, utan } = await setup();
+    await utan("p1", "Fas 10");
+    await utan("p2", "Fas 2");
+    await utan("p3", "Öppning");
+    const grupp = await apogee.utanFunktionsområde();
+    expect(grupp?.projekt.map((p) => p.namn)).toEqual(["Fas 2", "Fas 10", "Öppning"]);
+  });
+
   it("the group has no dates, status or Över tid of its own", async () => {
     const { apogee, utan } = await setup();
     await utan("p1", "Sökindex");

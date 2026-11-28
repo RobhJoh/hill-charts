@@ -183,7 +183,8 @@ export type PersonRad = PersonVy & {
   lägen: { läge: number; stilla: boolean }[];
 };
 
-export const svenskOrdning = new Intl.Collator("sv");
+/** Swedish and numeric name order: å, ä, ö last, case ignored, "Projekt 2" before "Projekt 10". */
+export const svenskOrdning = new Intl.Collator("sv", { numeric: true });
 export const efterNamn = (a: { namn: string }, b: { namn: string }) => svenskOrdning.compare(a.namn, b.namn);
 
 export const personVy = ({ id, namn, aktiv }: Person): PersonVy => ({ id, namn, aktiv });

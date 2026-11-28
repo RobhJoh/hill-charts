@@ -55,7 +55,8 @@
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 24px;
+    /* Above the Genomgång bar where a page has one. */
+    bottom: calc(24px + var(--genomgang-h, 0px));
     transform: translateX(-50%);
     display: flex;
     align-items: center;

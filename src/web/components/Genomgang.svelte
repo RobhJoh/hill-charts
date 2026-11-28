@@ -1,6 +1,10 @@
 <script lang="ts">
-  // The Genomgång bar at the bottom of a Funktionsområde or Projekt page:
-  // Föregående and Nästa (each naming its page) around the place and counter.
+  // The Genomgång bar, fixed to the bottom of the window on Funktionsområde,
+  // Projekt and Utan funktionsområde pages, so it is always in view while
+  // screen sharing: Föregående and Nästa (each naming its page) around the
+  // place and counter. A spacer of the bar's height keeps the end of the page
+  // clear of it, and --genomgang-h tells the rest of the page (the Projekt
+  // page's sticky columns, toasts) how much of the window it takes.
   // Fetched once when mounted (App remounts the page on every route change);
   // not updated live. Links are plain internal links, so the router and the
   // browser history handle them. Never shown in the Notion embed.
@@ -11,16 +15,17 @@
   import PilVanster from "../ikoner/PilVanster.svelte";
   import Piltangenter from "./Piltangenter.svelte";
 
-  let {
-    plats,
-    egenKant = true,
-  }: {
-    plats: GenomgångPlats;
-    /** Draws its own top rule and the space above it; false where the page's row already draws them. */
-    egenKant?: boolean;
-  } = $props();
+  let { plats }: { plats: GenomgångPlats } = $props();
 
   let vy = $state<GenomgångVy | null>(null);
+  let höjd = $state(0);
+
+  $effect(() => {
+    if (!vy) return;
+    const rot = document.documentElement.style;
+    rot.setProperty("--genomgang-h", `${höjd}px`);
+    return () => rot.removeProperty("--genomgang-h");
+  });
 
   $effect(() => {
     const p = plats;
@@ -49,7 +54,9 @@
 
 {#if vy}
   <Piltangenter genomgång={vy} />
-  <nav class="genomgang" class:egenKant aria-label="Genomgång">
+  <div class="utrymme" style:height="{höjd}px"></div>
+  <nav class="genomgang" aria-label="Genomgång" bind:offsetHeight={höjd}>
+    <div class="rad">
     {#if vy.föregående}
       <a class="steg före" href={stegHref(vy.föregående)}>
         <PilVanster storlek={18} />
@@ -73,20 +80,28 @@
         <PilHoger storlek={18} />
       </button>
     {/if}
+    </div>
   </nav>
 {/if}
 
 <style>
   .genomgang {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .rad {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 12px 20px;
-    padding: 14px 0;
-  }
-  .egenKant {
-    margin-top: 48px;
-    border-top: 1px solid var(--line);
+    gap: 4px 20px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 28px;
   }
   .steg {
     display: inline-flex;
@@ -142,8 +157,9 @@
   }
 
   @media (max-width: 900px) {
-    .genomgang {
+    .rad {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding: 6px 16px;
     }
     .plats {
       grid-column: 1 / -1;

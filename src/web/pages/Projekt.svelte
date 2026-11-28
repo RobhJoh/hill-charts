@@ -390,7 +390,7 @@
       </div>
     </aside>
     </div>
-    <div class="genomgångsrad"><Genomgang plats={{ typ: "projekt", id }} egenKant={false} /></div>
+    <Genomgang plats={{ typ: "projekt", id }} />
     {#if ångraToast}
       {@const { text, mål } = ångraToast}
       {#key mål}
@@ -412,7 +412,7 @@
   .projekt {
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr) minmax(320px, 360px);
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - 56px - var(--genomgang-h, 0px));
   }
   .grannar {
     border-right: 1px solid var(--line);
@@ -497,11 +497,6 @@
     padding: 28px 28px 48px;
     min-width: 0;
   }
-  /* The Genomgång bar: a full-width row under the page's columns. */
-  .genomgångsrad {
-    padding: 0 28px 32px;
-    border-top: 1px solid var(--line);
-  }
   aside {
     background: var(--panel);
     border-left: 1px solid var(--line);
@@ -511,7 +506,7 @@
   .sido {
     position: sticky;
     top: 56px;
-    max-height: calc(100vh - 56px);
+    max-height: calc(100vh - 56px - var(--genomgang-h, 0px));
     overflow: auto;
     padding: 28px 22px;
   }
@@ -643,9 +638,6 @@
       max-height: none;
       overflow: visible;
       padding: 20px 16px 32px;
-    }
-    .genomgångsrad {
-      padding: 0 16px 32px;
     }
   }
 </style>

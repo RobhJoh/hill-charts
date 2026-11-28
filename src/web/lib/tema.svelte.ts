@@ -13,12 +13,13 @@ function läs(): Tema {
   }
 }
 
-let nu = $state<Tema>(läs());
+const start = läs();
+let nu = $state<Tema>(start);
 
 function tillämpa(t: Tema) {
   document.documentElement.dataset.theme = t;
 }
-tillämpa(nu);
+tillämpa(start);
 
 export const tema = {
   get nu(): Tema {

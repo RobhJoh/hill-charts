@@ -7,6 +7,7 @@
   // Stjärnkarta; the Ägare is changed from the selected row's action row. Writes are the parent's callbacks.
   import type { PersonVy, ScopeVy } from "../../core/index.js";
   import { lägeFärg, rampGradient, type Tema } from "../lib/hill.js";
+  import { hjälpHref } from "../lib/hjalp.js";
   import { personHref } from "../lib/links.js";
   import { tona } from "../lib/rorelse.js";
 
@@ -167,7 +168,8 @@
   {#if fel}<p class="error" role="alert">{fel}</p>{/if}
 
   {#if scopes.length === 0}
-    <p class="meta tom">Inga Scopes ännu.</p>
+    <!-- A Projekt with no Scopes yet links to the help page (#88). -->
+    <p class="meta tom">Inga Scopes ännu. <a href={hjälpHref()}>Så fungerar en Hill chart</a></p>
   {:else}
     <table>
       <!-- Fixed widths so the table fits a 320 px side column (#57): the name takes what is left and wraps. -->

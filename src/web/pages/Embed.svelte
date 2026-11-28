@@ -18,6 +18,7 @@
   import { embedTema } from "../lib/embedtema.js";
   import { appetitNästanSlut } from "../lib/datum.js";
   import { lägeFärg } from "../lib/hill.js";
+  import { hjälpHref } from "../lib/hjalp.js";
   import { projektHref } from "../lib/links.js";
   import { följLive, liveMål, senasteLaddning } from "../lib/live.js";
   import { Avbruten, laddaPersoner, signatur } from "../lib/signatur.svelte.js";
@@ -206,6 +207,15 @@
         </svg>
         {#if !smal && signatur.person}<span class="signamn" aria-hidden="true">{signatur.person.namn}</span>{/if}
       </button>
+      <!-- Hjälp (#88): a small "?" that opens Apogee's help page in a new tab, never inside the frame. -->
+      <a
+        class="hjälp"
+        href={location.origin + hjälpHref()}
+        target="_blank"
+        rel="noopener"
+        title="Hjälp om Hill chart (ny flik)"
+        aria-label="Hjälp om Hill chart (öppnas i ny flik)">?</a
+      >
       <a class="öppna" href={länk} target="_blank" rel="noopener">
         <Marke storlek={13} />
         {smal ? "Öppna ↗" : "Öppna i Apogee ↗"}
@@ -403,6 +413,29 @@
   }
   .vem:hover {
     color: var(--tx);
+  }
+  /* Discreet: a small ringed "?" in the dim colour, quieter than "Öppna". */
+  .hjälp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font: 600 11px/1 Barlow, system-ui, sans-serif;
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .hjälp:hover {
+    color: var(--tx);
+    border-color: var(--dim);
+  }
+  .smal .hjälp {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
   }
   .öppna {
     display: inline-flex;

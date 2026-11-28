@@ -21,8 +21,17 @@ _Avoid_: Klart, Stängt
 **Notion-status**: The status a Projekt or Funktionsområde has in Notion, shown exactly as it is there. It decides nothing in Apogee and is separate from whether it is Inte påbörjat, Pågående or Avslutat; the two may disagree.
 _Avoid_: Status (on its own)
 
-**Hill chart**: The visual of one Projekt: a hill on which each of its Scopes is placed. Uphill (left) is figuring it out; downhill (right) is making it happen.
+**Hill chart**: The visual of one Projekt: a hill on which each of its Scopes is placed. The left half is Utforskar, the right half Genomför, and Krönet lies between them.
 _Avoid_: Backdiagram, Kullediagram
+
+**Utforskar**: The left half of the hill, Läge 0 up to Krönet: there are still unknowns to figure out about the Scope.
+_Avoid_: Uppför, Uphill
+
+**Genomför**: The right half of the hill, from Krönet down to Läge 100: every unknown is solved and what remains is doing the work.
+_Avoid_: Nedför, Downhill
+
+**Krönet**: The top of the hill, Läge 50, where a Scope passes from Utforskar to Genomför.
+_Avoid_: Toppen
 
 **Scope**: One part of a Projekt's work, shown as a dot on the Projekt's Hill chart.
 _Avoid_: Del, Delområde

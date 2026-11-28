@@ -182,6 +182,143 @@
         går ut. Då är frågan vad som kan strykas, inte hur mycket mer tid som behövs.
       </p>
     </section>
+
+    <section>
+      <h2>Välja Läge</h2>
+      <p>
+        En Scopes Läge är din bedömning av hur mycket som fortfarande är okänt. Utgå från vad du vet, inte från hur mycket
+        tid du har lagt ner. På Utforskar finns tre steg att känna igen:
+      </p>
+      <ol class="lista">
+        <li>
+          <strong>Du har tänkt igenom det.</strong> Du har en idé om hur Scopen kan lösas, men den är inte prövad. Punkten står
+          en bit in på Utforskar.
+        </li>
+        <li>
+          <strong>Du har provat angreppssättet.</strong> Du har byggt tillräckligt för att se att idén håller, men det finns
+          frågor kvar. Punkten står en bra bit upp mot Krönet.
+        </li>
+        <li>
+          <strong>Du har byggt bort det okända.</strong> Det som var oklart är löst på riktigt, inte bara i huvudet. Nu hör
+          punkten hemma vid Krönet.
+        </li>
+      </ol>
+      <p>
+        En Scope som flyttas till Krönet för tidigt brukar glida tillbaka, när det visar sig att något ändå var oklart. Är du
+        osäker, låt punkten stå kvar på Utforskar tills det svåra faktiskt är gjort. På Genomför flyttar du den sedan i takt
+        med att jobbet blir gjort, ända ner till slutet av kullen när Scopen är klar.
+      </p>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.byggDigUppför)} target="_blank" rel="noopener">bygg dig upp för kullen</a>
+        (på engelska).
+      </p>
+    </section>
+
+    <section>
+      <h2 id={ANKARE.stilla}>Stilla</h2>
+      <p>
+        En Scope är Stilla när dess Läge inte har ändrats på mer än {STILLA_EFTER_DAGAR} dagar. Apogee markerar den på Hill
+        chart och räknar den i översikten. En Scope som är klar, eller som hör till ett Avslutat Projekt, är aldrig Stilla.
+      </p>
+      <p>
+        Se en Stilla Scope som en uppräckt hand. Det är svårt att säga att man inte vet hur man ska komma vidare, och ofta
+        märks det inte förrän sent. Kullen visar det ändå, utan att någon behöver säga något.
+      </p>
+      <p class="betona">Prata om arbetet, inte om personen.</p>
+      <p>
+        Frågan är vad som håller Scopen kvar, inte vem som borde ha gjort mer. Kanske behövs ett beslut, hjälp från någon som
+        kan området, eller mer tid att utforska.
+      </p>
+      <p>
+        Ibland står en Scope still för att den egentligen är flera delar. Då kan det hjälpa att dela upp den, så att varje del
+        kan röra sig för sig och det syns vilken del som är svår.
+      </p>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.ingenSägerJagVetInte)} target="_blank" rel="noopener">ingen säger ”jag vet inte”</a>
+        och
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.delaOmScopes)} target="_blank" rel="noopener">när Scopes behöver delas om</a>
+        (på engelska).
+      </p>
+    </section>
+
+    <section>
+      <h2>Hitta och ordna Scopes</h2>
+      <p>
+        En Scope är en del av Projektet som kan bli klar för sig. Ordningen ni tar dem i avgör när det okända kommer fram, så
+        välj den med omsorg:
+      </p>
+      <ul class="lista">
+        <li><strong>Börja med det mest grundläggande.</strong> Den Scope som annat bygger på kommer först.</li>
+        <li>
+          <strong>Ta det mest riskfyllda genom Utforskar först.</strong> Det som kan överraska ska överraska tidigt, medan
+          det finns tid att ändra sig.
+        </li>
+        <li>
+          <strong>Välj hellre små och nya delar.</strong> En liten del blir klar och visar rörelse. En del som är ny för
+          teamet är där det okända finns.
+        </li>
+        <li>
+          <strong>Spara rutinarbetet till sist.</strong> Det ni har gjort många gånger förut bjuder sällan på överraskningar.
+        </li>
+      </ul>
+      <p class="kalla">
+        Läs mer i Shape Up, kapitel 13:
+        <a href={shapeUpHref(SHAPE_UP_AVSNITT.rättOrdning)} target="_blank" rel="noopener">lös saker i rätt ordning</a>
+        (på engelska).
+      </p>
+    </section>
+
+    <section>
+      <h2>Redigera</h2>
+      <p>
+        Flytta en Scope genom att dra dess punkt längs kullen, med musen på datorn eller med fingret på mobilen. Det fungerar
+        likadant i en Hill chart som är inbäddad i Notion. Du kan också gå till punkten med tangentbordet och flytta den med
+        piltangenterna.
+      </p>
+      <h3>Signatur</h3>
+      <p>
+        Första gången du ändrar något frågar Apogee vem du är. Det är din Signatur, och den gör att varje Uppdatering visar
+        vem som gjorde den. Det är ingen inloggning. Signaturen sparas i webbläsaren du använder, så i Notion kan du behöva
+        välja den en gång till.
+      </p>
+      <h3>Historik, Ångra och Återställning</h3>
+      <p>
+        Historik sparar varje Uppdatering, från den äldsta till den senaste, och ingenting tas någonsin bort ur den. Du hittar
+        den på Projektets sida. Därför går det att rätta misstag:
+      </p>
+      <ul class="lista">
+        <li>
+          <strong>Ångra</strong> tar tillbaka en enda Uppdatering och låter de senare stå kvar. Det går inte om något den
+          ändrade har ändrats igen efteråt.
+        </li>
+        <li>
+          <strong>Återställning</strong> sätter tillbaka hela Hill chart som den såg ut efter en tidigare Uppdatering. Välj
+          Visa på en rad i Historik och sedan Återställ hit.
+        </li>
+      </ul>
+      <p>Även Ångra och Återställning blir Uppdateringar, så du kan redigera utan oro.</p>
+    </section>
+
+    <section>
+      <h2 id={ANKARE.såAnvänderViDen}>Så använder vi den</h2>
+      <p>Hill chart är till för att teamet ska prata om rätt saker. Så här använder vi den:</p>
+      <ul class="lista">
+        <li>
+          <strong>Uppdatera dina Scopes före produktmötet.</strong> Varje Ägare flyttar sina punkter, så att mötet utgår från
+          en aktuell bild.
+        </li>
+        <li>
+          <strong>Prata om de Scopes som är Stilla.</strong> Fråga vad som behövs för att de ska röra sig: ett beslut, hjälp,
+          eller att dela upp dem.
+        </li>
+        <li>
+          <strong>Gör mindre i stället för att förlänga tiden.</strong> Ett Projekts Appetit är en fast tid, inte en
+          uppskattning. Ryms inte allt, välj bort eller förenkla det som betyder minst, hellre än att flytta slutet.
+        </li>
+      </ul>
+    </section>
   </article>
 </div>
 
@@ -262,6 +399,17 @@
     margin: 4px 0 0;
     color: var(--mid);
     line-height: 1.5;
+  }
+  .lista {
+    margin-top: 12px;
+    padding-left: 1.25em;
+  }
+  .lista li {
+    margin-top: 8px;
+    line-height: 1.55;
+  }
+  .betona {
+    font-weight: 600;
   }
   .kalla {
     margin-top: 24px;

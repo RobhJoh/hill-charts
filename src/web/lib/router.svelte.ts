@@ -53,12 +53,13 @@ export const router = {
 function scrollaTill(hash: string) {
   const id = decodeURIComponent(hash.slice(1));
   const slut = performance.now() + 3000;
+  // Timers, not animation frames: frames pause in a background tab.
   const försök = () => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView();
-    else if (performance.now() < slut) requestAnimationFrame(försök);
+    else if (performance.now() < slut) setTimeout(försök, 50);
   };
-  requestAnimationFrame(försök);
+  setTimeout(försök);
 }
 
 // A direct load with a hash: the SPA renders after the browser's own jump.

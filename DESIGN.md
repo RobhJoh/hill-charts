@@ -310,8 +310,19 @@ Komponenterna är återhållsamma och exakta: tunna konturer, ingen fyllnad utom
 ### Navigation (sidhuvud)
 - ✦ Apogee till vänster; till höger Mina Scopes (när en Signatur är satt), Signatur, temaväxlare och kugghjul för Inställningar.
 - Länkar i `--mid`, hover och aktiv i `--tx`; aktiv sida får en 2 px accentlinje i underkant (`inset 0 -2px 0`).
-- Temaväxlaren är en ikonknapp som visar nuvarande tema (måne/sol). Kugghjulet ritas som en kugge med tänder och står sist.
+- Temaväxlaren är en ikonknapp som visar nuvarande tema (måne/sol). Kugghjulet ritas som en kugge med tänder och står sist. Båda är ikoner ur ikonsetet (se Ikoner), 24 px.
 - Telefon: se Layout, Telefon (initialknapp som meny).
+
+### Ikoner
+Linjeikoner ritade med Kubai-skillens Line-stil, en Svelte-komponent per ikon i `src/web/ikoner/` och rörelsen i `ikoner/ikoner.css`.
+- **Form:** 24-rutnät, streck 1,75, rundade ändar, färg via `currentColor`. 20 px bredvid kontrolltext, 24 px i sidhuvudet; 16 px i embedden.
+- **Placering:** En ikon står alltid tillsammans med sin text, även på telefon. Bara temaväxlaren, kugghjulet och Signatur-knappen i embedden är ikon utan text.
+- **Vilka:** Återkommande handlingar (Hämta från Notion, Ändra i Notion och länkar ut ur Apogee, Historik, Kopiera länk, Bädda in, Ny Scope, Ny Milstolpe, Mer), formulärknappar (Spara, Avbryt, Stäng, Lägg till, Byt namn, Ändra, Byt Ägare, Återaktivera, Återställ hit, Tillbaka till nu), Ta bort och Radera (papperskorg), Ångra, och navigationspilar.
+- **Inte ikoner:** ✦ och ◆ är domänmarkörer i texten, pilar i data ("38 → 64") och "← Utforskar · Genomför →" är text. Mer-menyns rader, tomlägen och Saknas har inga ikoner.
+- **En betydelse, en ikon:** Byt namn och Ändra delar penna, Avbryt och Stäng delar kryss, Ta bort och Radera delar papperskorg; skillnaden i allvar bärs av texten och knappens stil.
+- **Rörelse:** Varje ikon gör det föremålet gör (kuggen vrids en tand, locket på papperskorgen lyfts, pilen åker in mot strecket). Lugn ease-out utan överskjutning, cirka 400 ms. Den spelas när knappen eller länken får hover eller tangentbordsfokus, och en gång som händelse när något lyckas eller byts (Kopierad ritar en bock, temabytet låter månen glida upp eller solens strålar ritas ut).
+- **Loopar:** Bara pilen på Hämta från Notion, och bara medan hämtningen pågår (`aria-busy`).
+- **Minskad rörelse:** Under `prefers-reduced-motion` står alla ikoner stilla.
 
 ### Projektceller och Avslutade-listan
 - **Pågående Projekt:** Cell med MiniHill (kullen i miniatyr med stjärnor), namn, nedräkning och stilla-räkning. Cellerna delar 1 px `--line`-kanter, även upptill.
@@ -337,9 +348,9 @@ Kullen är en cosinusbana från Läge 0 till 100 med krönet vid 50. Stjärnorna
 Korta (120–900 ms), exponentiell ease-out, aldrig studs; allt stängs av under `prefers-reduced-motion`. Övergångarna bor i `src/web/lib/rorelse.ts`.
 - **Live:** en Scope som någon annan flyttar glider till sitt nya Läge (0,6 s), glimtar en gång, och dess rad i Scope-listan lyser upp och tonar tillbaka. Egna drag räknas inte.
 - **Ny och borttagen Scope:** stjärnan föds (tonar in och växer från 40 %) och raden tonar in; en borttagen tonar ut.
-- **Hämta från Notion nu:** en liten kropp i omlopp på knappen medan hämtningen pågår; "Senast hämtat" lyser upp en gång efteråt.
+- **Hämta från Notion nu:** knappens pil (se Ikoner) snurrar medan hämtningen pågår; "Senast hämtat" lyser upp en gång efteråt.
 - **Flytande lager:** menyer (Mer, Signatur) och Bädda in sjunker 4 px på plats medan de tonar in; toasten och "Vem flyttade …?"-remsan stiger 8 px.
-- **Tema:** ikonen vrids ett kvarts varv när den byts, och färgerna tonar över i 0,3 s.
+- **Tema:** månen glider upp eller solens strålar ritas ut när ikonen byts (se Ikoner), och färgerna tonar över i 0,3 s.
 - **Släpp (alla diagram, även embedden):** stjärnan tindrar som en stjärna på himlen i samma ögonblick som den släpps: ett svagt, brett vitt sken (3,4 × radien, oskarpt, högst 0,12) och en kärna som vitnar lite (högst 0,22), mjukt upp på ca 0,8 s och en lång, långsam avtoning på 2 s (2,8 s totalt), innan ändringen är sparad. Krönet och 100 glimtar som förut när den sparats.
 - **Kvitton:** "Kopierad" tonar in med en kort glöd.
 - **Nedräkning:** stapeln fylls från tom första gången den visas.
@@ -360,7 +371,8 @@ Remsan längst ned frågar "Vem flyttade …?" och säger att valet sparas på e
 - **Do** kalla kullens halvor "Utforskar" och "Genomför".
 - **Do** rita diagram på telefon i riktiga pixlar med 13 px etiketter, alla etiketter framme och 44 px träffytor.
 - **Do** använda domänorden ur `GLOSSARY.md` med stor bokstav: Funktionsområde, Projekt, Scope, Ägare, Läge, Signatur, Historik, Milstolpe, Appetit, Avslutat Projekt.
-- **Do** respektera `prefers-reduced-motion` för glimtar och pulser.
+- **Do** respektera `prefers-reduced-motion` för glimtar, pulser och ikonrörelser.
+- **Do** sätta en ikon tillsammans med sin text, och hämta den ur `src/web/ikoner/`.
 
 ### Don't:
 - **Don't** visa Läge som procent eller förloppsstapel.
@@ -372,3 +384,4 @@ Remsan längst ned frågar "Vem flyttade …?" och säger att valet sparas på e
 - **Don't** låta sidhuvudet eller någon panel ge sidledsskroll på telefon.
 - **Don't** lägga till skuggor eller kort på vanliga ytor; skuggor bara på flytande lager.
 - **Don't** använda konfetti, ljud eller studsande animationer.
+- **Don't** låta en ikon loopa, utom pilen medan en hämtning pågår.

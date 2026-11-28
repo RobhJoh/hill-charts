@@ -1,5 +1,7 @@
 <script lang="ts">
   import { felText } from "../lib/fel.js";
+  import PilMedurs from "../ikoner/PilMedurs.svelte";
+  import ChevronHoger from "../ikoner/ChevronHoger.svelte";
   import type { FunktionsområdeVy, SynkStatus, UtanFunktionsområdeVy, Översikt } from "../../core/index.js";
   import Borttagna from "../components/Borttagna.svelte";
   import Nedrakning from "../components/Nedrakning.svelte";
@@ -136,13 +138,8 @@
       <!-- Funktionsområden and Projekt come from Notion (ADR 0003); a plain outlined button, as before. -->
       <div class="synk">
         <button class="hämta" onclick={hämta} disabled={hämtar} aria-busy={hämtar}>
-          {#if hämtar}
-            <!-- A small body in orbit while the fetch runs. -->
-            <svg class="omlopp" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-opacity=".3" />
-              <circle cx="8" cy="2" r="2" fill="currentColor" />
-            </svg>
-          {/if}
+          <!-- The arrow turns once on hover and keeps turning while the fetch runs (aria-busy). -->
+          <PilMedurs />
           {hämtar ? "Hämtar…" : "Hämta från Notion nu"}
         </button>
         {#if synk}
@@ -172,7 +169,7 @@
     {#each översikt as fo (fo.id)}
       <section>
         <h2>
-          <a href={funktionsområdeHref(fo)}>{fo.namn}<span class="pil" aria-hidden="true">›</span></a>
+          <a href={funktionsområdeHref(fo)}>{fo.namn}<span class="pil"><ChevronHoger /></span></a>
           <span
             >{STATUS_ORD[fo.status]}<NotionStatus status={fo.notionStatus} före=" · " /> · {fo.projekt.length} Projekt{#if fo.stilla > 0}{" · "}<StillaAntal antal={fo.stilla} />{/if}</span
           >
@@ -224,8 +221,9 @@
   }
   /* The heading opens the Funktionsområde page: a quiet arrow says so without hover. */
   h2 .pil {
-    font: inherit;
-    margin-left: 0.3em;
+    display: inline-flex;
+    vertical-align: -3px;
+    margin-left: 0.2em;
     color: var(--dim);
   }
   h2 a:hover .pil {
@@ -318,14 +316,6 @@
     align-items: center;
     gap: 8px;
   }
-  .omlopp {
-    animation: omlopp 1.1s linear infinite;
-  }
-  @keyframes omlopp {
-    to {
-      rotate: 1turn;
-    }
-  }
   .tänd {
     animation: tänd-text 1.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -336,7 +326,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .omlopp,
     .tänd {
       animation: none;
     }

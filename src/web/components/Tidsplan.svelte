@@ -2,6 +2,11 @@
   // The dates (Appetit) and Milstolpar of a Projekt or Funktionsområde. The
   // dates come from Notion and are only shown (ADR 0003); Milstolpar are
   // edited here.
+  import Bock from "../ikoner/Bock.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Papperskorg from "../ikoner/Papperskorg.svelte";
+  import Penna from "../ikoner/Penna.svelte";
+  import Plus from "../ikoner/Plus.svelte";
   import { dagarMellan, type Milstolpe, type Tidsplan } from "../../core/index.js";
   import { visaDatum } from "../lib/datum.js";
   import { Avbruten } from "../lib/signatur.svelte.js";
@@ -75,7 +80,7 @@
     {/if}
     {#each varningar as v (v)}<span class="varning">{v}</span>{/each}
     {#if knappar}
-      <button class="quiet" onclick={() => öppnaMilstolpe()}>Ny Milstolpe</button>
+      <button class="quiet" onclick={() => öppnaMilstolpe()}><Plus />Ny Milstolpe</button>
     {/if}
   </div>
 
@@ -92,8 +97,8 @@
           {:else}
             <span>◆ {m.namn}</span>
             <span class="dim">{visaDatum(m.datum)}</span>
-            <button class="quiet" onclick={() => öppnaMilstolpe(m)}>Ändra</button>
-            <button class="quiet" onclick={() => kör(() => ontabort(m.id))}>Ta bort</button>
+            <button class="quiet" onclick={() => öppnaMilstolpe(m)}><Penna />Ändra</button>
+            <button class="quiet" onclick={() => kör(() => ontabort(m.id))}><Papperskorg />Ta bort</button>
           {/if}
         </li>
       {/each}
@@ -112,8 +117,8 @@
       <span class="cap">Datum</span>
       <input type="date" bind:value={mDatum} required />
     </label>
-    <button class="pr">Spara</button>
-    <button type="button" onclick={() => (öppen = "inget")}>Avbryt</button>
+    <button class="pr"><Bock />Spara</button>
+    <button type="button" onclick={() => (öppen = "inget")}><Kryss />Avbryt</button>
   </form>
 {/snippet}
 

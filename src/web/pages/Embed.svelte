@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Bock from "../ikoner/Bock.svelte";
+  import ExternLank from "../ikoner/ExternLank.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Person from "../ikoner/Person.svelte";
   import { personNamn } from "../lib/agare.js";
   import { felText } from "../lib/fel.js";
   // The Notion embed (#43), variant B "Himmel + lista" of prototype/embed:
@@ -153,7 +157,7 @@
   {#if saknas}
     <div class="besked">
       <p><strong>Det här Projektet finns inte längre.</strong></p>
-      <p><a href={location.origin + "/"} target="_blank" rel="noopener">Öppna Apogee ↗</a></p>
+      <p><a href={location.origin + "/"} target="_blank" rel="noopener">Öppna Apogee <ExternLank storlek={16} /></a></p>
     </div>
   {:else if projekt?.borttagen}
     <div class="besked">
@@ -161,7 +165,7 @@
       <div class="märke"><Marke /></div>
       <p><strong>Det här Projektet är borttaget.</strong></p>
       <p class="meta">{projekt.namn} finns inte längre i Notion.</p>
-      <p><a href={länk} target="_blank" rel="noopener">Återställ i Apogee ↗</a></p>
+      <p><a href={länk} target="_blank" rel="noopener">Återställ i Apogee <ExternLank storlek={16} /></a></p>
     </div>
   {:else if projekt}
     <header>
@@ -200,10 +204,7 @@
         title={signatur.person ? `Signatur: ${signatur.person.namn}. Byt` : "Välj signatur"}
         aria-label={signatur.person ? `Signatur: ${signatur.person.namn}. Byt` : "Välj signatur"}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
-          <circle cx="8" cy="5.5" r="2.8" />
-          <path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" />
-        </svg>
+        <Person storlek={16} />
         {#if !smal && signatur.person}<span class="signamn" aria-hidden="true">{signatur.person.namn}</span>{/if}
       </button>
       <!-- Hjälp (#88): a small "?" that opens Apogee's help page in a new tab, never inside the frame. -->
@@ -217,7 +218,8 @@
       >
       <a class="öppna" href={länk} target="_blank" rel="noopener">
         <Marke storlek={13} />
-        {smal ? "Öppna ↗" : "Öppna i Apogee ↗"}
+        {smal ? "Öppna" : "Öppna i Apogee"}
+        <ExternLank storlek={16} />
       </a>
     </header>
 
@@ -292,14 +294,14 @@
               {#each signatur.aktiva as p (p.id)}<option value={p.id}>{p.namn}</option>{/each}
             </select>
           </label>
-          <button class="pr" disabled={!vald}>Spara</button>
+          <button class="pr" disabled={!vald}><Bock storlek={16} />Spara</button>
           {#if !smal}<span class="inte">Kommer ihåg valet i den här inbäddningen.</span>{/if}
         {/if}
-        <button type="button" class="avbryt" onclick={avbryt}>Avbryt</button>
+        <button type="button" class="avbryt" onclick={avbryt}><Kryss storlek={16} />Avbryt</button>
         {#if signatur.frågar}<span class="väntar">{VÄNTAR}</span>{/if}
         <span class="inte">
           Inte med? <a href={location.origin + "/installningar/personer"} target="_blank" rel="noopener"
-            >Öppna Inställningar i Apogee ↗</a
+            >Öppna Inställningar i Apogee <ExternLank storlek={16} /></a
           >
         </span>
       </form>

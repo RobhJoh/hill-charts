@@ -5,6 +5,8 @@
   // star glides back). No adding Personer from here; the edit runs once a
   // Person is chosen. Focus moves to the Person list when it opens and back
   // to where it was (the dragged star) after Spara or Avbryt.
+  import Bock from "../ikoner/Bock.svelte";
+  import Kryss from "../ikoner/Kryss.svelte";
   import { tick } from "svelte";
   import { signatur } from "../lib/signatur.svelte.js";
   import { VÄNTAR, vemFråga } from "../lib/vemremsa.js";
@@ -62,9 +64,9 @@
           {#each signatur.aktiva as p (p.id)}<option value={p.id}>{p.namn}</option>{/each}
         </select>
       </label>
-      <button class="pr" disabled={!vald}>Spara</button>
+      <button class="pr" disabled={!vald}><Bock />Spara</button>
     {/if}
-    <button type="button" class="quiet" onclick={avbryt}>Avbryt</button>
+    <button type="button" class="quiet" onclick={avbryt}><Kryss />Avbryt</button>
     <span class="väntar">{VÄNTAR}</span>
     {#if signatur.aktiva.length > 0}<span class="meta">Kommer ihåg valet på den här enheten.</span>{/if}
   </form>

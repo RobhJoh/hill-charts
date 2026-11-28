@@ -23,6 +23,9 @@
   /* Light blue: only the ✦ before an Avslutat Projekt in lists (DESIGN.md Klar-regeln). */
   --klar: #8fc7ff;
   --chart-ground: radial-gradient(ellipse at 50% 60%, #11204a 0%, var(--chart) 55%, var(--bg) 100%);
+  /* Icon motion (ikoner/ikoner.css): calm ease-out, no overshoot. */
+  --ikon-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ikon-tid: 380ms;
   color-scheme: dark;
 }
 

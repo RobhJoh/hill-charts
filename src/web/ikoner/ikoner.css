@@ -1,0 +1,266 @@
+/* Ikonernas rörelse (DESIGN.md, Ikoner). Lugn och utan överskjutning: ease-out,
+   ~400 ms. Rörelsen spelas när knappen eller länken runt ikonen får hover eller
+   tangentbordsfokus, och en gång som händelse (.handelse) när komponenten monteras
+   med `handelse`. Inget loopar utom pilen medan en hämtning pågår (aria-busy).
+   Allt står stilla under prefers-reduced-motion.
+
+   Varje ikon har en inre <g class="g"> för rörelser av hela ikonen, så att
+   rotationer sker kring 24-rutnätets punkter, och delarna heter p1, p2 … i den
+   ordning Kubai ritar dem. */
+
+.ikon {
+  flex: none;
+  display: block;
+  overflow: visible;
+}
+.ikon * {
+  transform-box: view-box;
+}
+/* A control that carries an icon sets it beside its text. */
+:is(button, a):has(> .ikon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes ikon-fram-och-tillbaka {
+  50% {
+    transform: rotate(var(--vinkel));
+  }
+}
+@keyframes ikon-vrid {
+  to {
+    transform: rotate(var(--vinkel));
+  }
+}
+@keyframes ikon-flytt {
+  45% {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+@keyframes ikon-varv {
+  50% {
+    transform: rotate(calc(var(--vinkel) / 2)) scale(0.9);
+  }
+  to {
+    transform: rotate(var(--vinkel));
+  }
+}
+@keyframes ikon-ritas {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ikon-tands {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2.5px currentColor);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ikon-lock {
+  45% {
+    transform: translateY(-1.6px) rotate(-14deg);
+  }
+}
+@keyframes ikon-upp {
+  from {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+}
+@keyframes ikon-mot-strecket {
+  35% {
+    transform: translateX(var(--dx));
+    opacity: 0.15;
+  }
+  36% {
+    transform: translateX(var(--dx));
+  }
+}
+
+/* Måne: lutar kring sin mitt och tillbaka; glider upp när temat byts till natt. */
+:is(button, a):is(:hover, :focus-visible) .ikon-mane .g {
+  --vinkel: -12deg;
+  transform-origin: 12px 12px;
+  animation: ikon-fram-och-tillbaka 520ms var(--ikon-ease);
+}
+.ikon-mane.handelse .g {
+  animation: ikon-upp 420ms var(--ikon-ease);
+}
+/* Sol: strålarna vrids en strålbredd (45°), så slutet ser ut som början; ritas ut när temat byts till dag. */
+:is(button, a):is(:hover, :focus-visible) .ikon-sol .p2 {
+  --vinkel: 45deg;
+  transform-origin: 12px 12px;
+  animation: ikon-vrid 520ms var(--ikon-ease);
+}
+.ikon-sol.handelse .p2 {
+  stroke-dasharray: 1;
+  animation: ikon-ritas 480ms var(--ikon-ease);
+}
+/* Kugge: vrids en tand. */
+:is(button, a):is(:hover, :focus-visible) .ikon-kugge .p1 {
+  --vinkel: 45deg;
+  transform-origin: 12px 12px;
+  animation: ikon-vrid 520ms var(--ikon-ease);
+}
+/* Chevron ned: en pixel ned och tillbaka; vänd medan menyn är öppen. */
+.ikon-chevronned .g {
+  transform-origin: 12px 12px;
+  transition: transform var(--ikon-tid) var(--ikon-ease);
+}
+[aria-expanded="true"] .ikon-chevronned .g {
+  transform: rotate(180deg);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-chevronned .p1 {
+  --dy: 1.2px;
+  animation: ikon-flytt var(--ikon-tid) var(--ikon-ease);
+}
+/* Pil medurs (Hämta från Notion): ett varv; loopar bara medan hämtningen pågår. */
+:is(button, a):is(:hover, :focus-visible) .ikon-pilmedurs .g {
+  --vinkel: 360deg;
+  transform-origin: 12px 12px;
+  animation: ikon-varv 600ms var(--ikon-ease);
+}
+[aria-busy="true"] .ikon-pilmedurs .g,
+[aria-busy="true"]:is(:hover, :focus-visible) .ikon-pilmedurs .g {
+  --vinkel: 360deg;
+  transform-origin: 12px 12px;
+  animation: ikon-vrid 1100ms linear infinite;
+}
+/* Extern länk: pilen glider snett ut ur rutan och tillbaka. */
+:is(button, a):is(:hover, :focus-visible) .ikon-externlank .p2 {
+  --dx: 1.6px;
+  --dy: -1.6px;
+  animation: ikon-flytt 420ms var(--ikon-ease);
+}
+/* Klocka (Historik): visarna sveper en kvart bakåt, pilen följer en bit. */
+:is(button, a):is(:hover, :focus-visible) .ikon-klocka :is(.p3, .p4) {
+  --vinkel: -90deg;
+  transform-origin: 12px 12.375px;
+  animation: ikon-fram-och-tillbaka 640ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-klocka :is(.p1, .p2) {
+  --vinkel: -24deg;
+  transform-origin: 12px 12px;
+  animation: ikon-fram-och-tillbaka 640ms var(--ikon-ease);
+}
+/* Länk: halvorna dras isär och möts. */
+:is(button, a):is(:hover, :focus-visible) .ikon-lank .p1 {
+  --dx: -1.3px;
+  animation: ikon-flytt 420ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-lank .p2 {
+  --dx: 1.3px;
+  animation: ikon-flytt 420ms var(--ikon-ease);
+}
+/* Kod (Bädda in): klamrarna glider isär och snedstrecket ritas. */
+:is(button, a):is(:hover, :focus-visible) .ikon-kod .p1 {
+  --dx: -1.3px;
+  animation: ikon-flytt 420ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-kod .p3 {
+  --dx: 1.3px;
+  animation: ikon-flytt 420ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-kod .p2 {
+  stroke-dasharray: 1;
+  animation: ikon-ritas 420ms var(--ikon-ease);
+}
+/* Plus: armarna växer ut från mitten och tänds. */
+:is(button, a):is(:hover, :focus-visible) .ikon-plus .p1 {
+  transform-origin: 12px 12px;
+  animation: ikon-tands 460ms var(--ikon-ease);
+}
+/* Bock: lyfts lätt; ritas när något har lyckats (Kopierad). */
+:is(button, a):is(:hover, :focus-visible) .ikon-bock .p1 {
+  --dy: -0.8px;
+  animation: ikon-flytt var(--ikon-tid) var(--ikon-ease);
+}
+.ikon-bock.handelse .p1 {
+  stroke-dasharray: 1;
+  animation: ikon-ritas 420ms var(--ikon-ease);
+}
+/* Kryss: vrids ett kvarts varv och ser då likadant ut. */
+:is(button, a):is(:hover, :focus-visible) .ikon-kryss .p1 {
+  --vinkel: 90deg;
+  transform-origin: 12px 12px;
+  animation: ikon-vrid 420ms var(--ikon-ease);
+}
+/* Penna: spetsen drar ett kort streck längs pennan. */
+:is(button, a):is(:hover, :focus-visible) .ikon-penna .g {
+  --dx: -1.2px;
+  --dy: 1.2px;
+  animation: ikon-flytt 460ms var(--ikon-ease);
+}
+/* Person med växelpilar (Byt Ägare): pilarna rör sig åt var sitt håll. */
+:is(button, a):is(:hover, :focus-visible) .ikon-personbyt .p3 {
+  --dx: 1.4px;
+  animation: ikon-flytt 460ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-personbyt .p4 {
+  --dx: -1.4px;
+  animation: ikon-flytt 460ms var(--ikon-ease);
+}
+/* Pil moturs (Återaktivera): ett varv tillbaka. */
+:is(button, a):is(:hover, :focus-visible) .ikon-pilmoturs .g {
+  --vinkel: -360deg;
+  transform-origin: 12px 12px;
+  animation: ikon-varv 600ms var(--ikon-ease);
+}
+/* Pil till streck (Återställ hit, Tillbaka till nu): pilen åker in mot strecket. */
+:is(button, a):is(:hover, :focus-visible) .ikon-piltillstreckvanster .p2 {
+  --dx: 5px;
+  animation: ikon-mot-strecket 560ms var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-piltillstreckhoger .p2 {
+  --dx: -5px;
+  animation: ikon-mot-strecket 560ms var(--ikon-ease);
+}
+/* Papperskorg: locket lyfts och läggs tillbaka. */
+:is(button, a):is(:hover, :focus-visible) .ikon-papperskorg .p4 {
+  transform-origin: 5px 6px;
+  animation: ikon-lock 480ms var(--ikon-ease);
+}
+/* U-sväng bakåt (Ångra): pilen svänger bakåt längs sin båge. */
+:is(button, a):is(:hover, :focus-visible) .ikon-pilbakat .g {
+  --vinkel: -28deg;
+  transform-origin: 12px 14px;
+  animation: ikon-fram-och-tillbaka 520ms var(--ikon-ease);
+}
+/* Navigation: en kort knuff i pilens riktning. */
+:is(button, a):is(:hover, :focus-visible) :is(.ikon-chevronhoger, .ikon-pilhoger) .g {
+  --dx: 2px;
+  animation: ikon-flytt var(--ikon-tid) var(--ikon-ease);
+}
+:is(button, a):is(:hover, :focus-visible) .ikon-pilvanster .g {
+  --dx: -2px;
+  animation: ikon-flytt var(--ikon-tid) var(--ikon-ease);
+}
+/* Person: lyfts en pixel, utan studs. */
+:is(button, a):is(:hover, :focus-visible) .ikon-person .g {
+  --dy: -1px;
+  animation: ikon-flytt var(--ikon-tid) var(--ikon-ease);
+}
+
+/* En avstängd knapp rör sig inte. */
+button:disabled:not([aria-busy="true"]) .ikon * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ikon,
+  .ikon * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

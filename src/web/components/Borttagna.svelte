@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Kryss from "../ikoner/Kryss.svelte";
+  import Papperskorg from "../ikoner/Papperskorg.svelte";
   import { felText } from "../lib/fel.js";
   // "Borttagna Projekt" / "Borttagna Funktionsområden": when each left Notion,
   // with Radera. They come back by themselves when they return in Notion
@@ -63,7 +65,7 @@
               >
             </div>
             <div class="knappar">
-              <button class="quiet" disabled={busy} onclick={() => öppnaRadera(rad.id)}>Radera</button>
+              <button class="quiet" disabled={busy} onclick={() => öppnaRadera(rad.id)}><Papperskorg />Radera</button>
             </div>
           </div>
           {#if raderar === rad.id}
@@ -85,8 +87,8 @@
                 <input bind:value={bekräftelse} autocomplete="off" autofocus />
               </label>
               <div class="knappar">
-                <button class="pr" disabled={busy || bekräftelse.trim() !== rad.namn}>Radera för gott</button>
-                <button type="button" onclick={() => (raderar = null)}>Avbryt</button>
+                <button class="pr" disabled={busy || bekräftelse.trim() !== rad.namn}><Papperskorg />Radera för gott</button>
+                <button type="button" onclick={() => (raderar = null)}><Kryss />Avbryt</button>
               </div>
             </form>
           {/if}

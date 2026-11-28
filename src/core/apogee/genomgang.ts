@@ -1,7 +1,7 @@
 // Genomgång: a fixed order through every Funktionsområde and Projekt, one
 // step at a time, as in the weekly review (GLOSSARY.md). Nothing is stored:
 // the order is derived from the structure and each Projekt's Historik.
-import { projektStatus } from "../status.js";
+import { avslutadTid, DYGN_MS, projektStatus } from "../status.js";
 import { nuvarande } from "../diagram.js";
 import type { FunktionsområdeId, Projekt, ProjektId } from "../types.js";
 import type { Kärna } from "./karna.js";
@@ -36,23 +36,47 @@ export type GenomgångVy = {
 
 export const UTAN_FUNKTIONSOMRÅDE = "Utan funktionsområde";
 
-/** A step in the full list, before what is not part of the Genomgång is left out. */
-type Rad = GenomgångSteg & { grupp: string; ingår: boolean };
+/** How long something Avslutat stays in the Genomgång: the last week. */
+const AVSLUTAT_KVAR_MS = 7 * DYGN_MS;
+
+/**
+ * A step in the full list, before what is not part of the Genomgång is left
+ * out. `avslutad` is when it became Avslutat (null while not Avslutat).
+ */
+type Rad = GenomgångSteg & { grupp: string; avslutad: string | null; ingår: boolean };
+
+/** The latest of some ISO times; null when there are none. */
+const senast = (tider: (string | null)[]): string | null =>
+  tider.reduce<string | null>((a, t) => (t !== null && (a === null || t > a) ? t : a), null);
+
+/** Utan funktionsområde's step (#95) is left out when none of its Projekt remains. */
+function utanKrävProjekt(rader: Rad[]): Rad[] {
+  const kvar = rader.some((r) => r.typ === "projekt" && r.grupp === UTAN_FUNKTIONSOMRÅDE && r.ingår);
+  return rader.map((r) => (r.typ === "utan-funktionsområde" ? { ...r, ingår: kvar } : r));
+}
 
 const TOM: Omit<GenomgångVy, "grupp"> = { föregående: null, nästa: null, position: null };
 
 export function genomgång(k: Kärna) {
-  const { storage, requireFunktionsområde, requireProjekt } = k;
+  const { storage, now, requireFunktionsområde, requireProjekt } = k;
+
+  /** Not Avslutat, or Avslutat within the last 7 × 24 hours. */
+  const ingår = (avslutad: string | null) =>
+    avslutad === null || now().getTime() - Date.parse(avslutad) <= AVSLUTAT_KVAR_MS;
 
   async function projektRad(p: Projekt, grupp: string): Promise<Rad> {
-    const lägen = Object.values(nuvarande(await storage.readHistorik(p.id))).map((s) => s.läge);
+    const logg = await storage.readHistorik(p.id);
+    const lägen = Object.values(nuvarande(logg)).map((s) => s.läge);
     const avslutat = projektStatus(lägen) === "avslutat";
-    return { typ: "projekt", id: p.id, namn: p.namn, avslutat, grupp, ingår: true };
+    const avslutad = avslutat ? avslutadTid(logg) : null;
+    return { typ: "projekt", id: p.id, namn: p.namn, avslutat, grupp, avslutad, ingår: ingår(avslutad) };
   }
 
-  /** A group's Projekt in Genomgång order. */
-  const projektRader = (projekt: Projekt[], grupp: string) =>
-    Promise.all([...projekt].sort(efterNamn).map((p) => projektRad(p, grupp)));
+  /** A group's Projekt in Genomgång order: the not Avslutade first, then the Avslutade, each in name order. */
+  async function projektRader(projekt: Projekt[], grupp: string): Promise<Rad[]> {
+    const rader = await Promise.all([...projekt].sort(efterNamn).map((p) => projektRad(p, grupp)));
+    return [...rader.filter((r) => !r.avslutat), ...rader.filter((r) => r.avslutat)];
+  }
 
   /**
    * Every step, Borttagna left out: each Funktionsområde (name order) followed
@@ -65,11 +89,23 @@ export function genomgång(k: Kärna) {
     for (const fo of allaFo.filter((f) => !f.borttagen).sort(efterNamn)) {
       const egna = await projektRader(projekt.filter((p) => p.funktionsområdeId === fo.id), fo.namn);
       // Its status is Avslutat: it has Projekt and every one is Avslutat (status.ts).
+      // It became Avslutat when the last of them did.
       const avslutat = egna.length > 0 && egna.every((p) => p.avslutat);
-      rader.push({ typ: "funktionsområde", id: fo.id, namn: fo.namn, avslutat, grupp: fo.namn, ingår: true }, ...egna);
+      const avslutad = avslutat ? senast(egna.map((p) => p.avslutad)) : null;
+      const steg: Rad = {
+        typ: "funktionsområde",
+        id: fo.id,
+        namn: fo.namn,
+        avslutat,
+        grupp: fo.namn,
+        avslutad,
+        ingår: ingår(avslutad),
+      };
+      // A Funktionsområde left out takes all its Projekt with it.
+      rader.push(steg, ...egna.map((p) => (steg.ingår ? p : { ...p, ingår: false })));
     }
     rader.push(...(await projektRader(projekt.filter((p) => p.funktionsområdeId === undefined), UTAN_FUNKTIONSOMRÅDE)));
-    return rader;
+    return utanKrävProjekt(rader);
   }
 
   return {

@@ -10,6 +10,7 @@ export type Route =
   | { sida: "personer" }
   | { sida: "person"; id: string }
   | { sida: "mina" }
+  | { sida: "hjälp" }
   | { sida: "saknas" };
 
 export function parse(pathname: string): Route {
@@ -20,6 +21,7 @@ export function parse(pathname: string): Route {
   if (parts.length === 3 && parts[0] === "p" && parts[2] === "embed") return { sida: "embed", id: idFrånSegment(parts[1]!) };
   if (parts.length === 2 && parts[0] === "person") return { sida: "person", id: idFrånSegment(parts[1]!) };
   if (parts.length === 1 && parts[0] === "mina") return { sida: "mina" };
+  if (parts.length === 1 && parts[0] === "hjalp") return { sida: "hjälp" };
   // Inställningar holds only Personer in v1.
   if (parts[0] === "installningar" && (parts.length === 1 || (parts.length === 2 && parts[1] === "personer"))) {
     return { sida: "personer" };

@@ -235,7 +235,7 @@ Sidan är en centrerad kolumn, `max-width: 1240px`, padding `36px 28px 80px` (`2
 
 **Projektsidan** har tre kolumner: sidomeny (Andra Projekt i Funktionsområdet), diagram, och Scope-lista i en sidopanel på `minmax(320px, 360px)`. Målbild (#51, #57): tre kolumner först från ca **1200 px** (i dag 900 px). Mellan 900 och 1200 px står Funktionsområdets andra Projekt under diagrammet, som på telefon. Diagrammet börjar direkt under titeln plus en statusrad; sällsynta handlingar ligger i en **Mer**-meny vid rubriken (Q5 a, Q18 b).
 
-**Startsidan** listar Funktionsområden med Pågående Projekt som celler i ett rutnät och Avslutade som en kompakt lista under (Q4 c, Q11 a).
+**Startsidan** listar Funktionsområden med Pågående Projekt som celler i ett rutnät och Avslutade som en kompakt lista under (Q4 c, Q11 a). Sidhuvudet står i en remsa natthimmel som tonar ut: stjärnfält, en bana vars högsta punkt (apogeum) bär ✦-märket i accent med en svag glöd (räknas som märket, som i sidhuvudet; guld lästes som julstjärna). Banan ritas in en gång vid laddning, ✦ tänds efter; inget under `prefers-reduced-motion`. Statusraden visar bara antal ("0 pågående · 3 över tid"), inga Projektnamn. Cellernas minikullar har ett svagt stjärnfält, glöd runt stjärnorna och en horisontglöd; banan ljusnar vid hover.
 
 **Notion-embedden** är en egen sida utan sidhuvud. Bred: kulle till vänster, lista 230 px (upp till ca 260 px över 640 px bredd) till höger. Smal: huvud på en rad, "Ny inloggning · 4 dagar kvar" med en 2 px stapel under (Q20 a); kullen tar resten. Kullens höjd begränsas till ca 0,45 × bredden. Alla etiketter som får plats visas (Q3 b).
 
@@ -277,7 +277,8 @@ Komponenterna är återhållsamma och exakta: tunna konturer, ingen fyllnad utom
 - **Shape:** Nästan raka hörn (2 px).
 - **Standard:** Transparent, 1 px kontur i `--btn`, text i `--tx`, padding 8px 14px. Hover: konturen blir `--mid`.
 - **Primär (`.pr`):** Fylld i accent. Natt: `#f0602e` med text `#081026`. Dag: `#c44a1c` med vit text. Högst en per vy. "Nytt Projekt" på Funktionsområdet, "Ny Scope" på Projektet, "Öppna igen" på ett Avslutat Projekt.
-- **Tyst (`.quiet`):** Ingen kontur, `--dim`, padding 4px 8px; hover visar `--line`-kontur och `--tx`.
+- **Tyst (`.quiet`):** Alltid en svag kontur (`--btn` till 55 %), text i `--mid`, padding 4px 9px; hover ger `--mid`-kontur och `--tx`. Ramen skiljer den från text och länkar. Ikonknappar i sidhuvudet (temaväxlaren) är utan ram.
+- **Länkar:** Understrukna, 1 px i bleknad `currentColor` med 0,22em avstånd; strecket blir helt vid hover. Navigerande block (celler, brödsmulor, rubriker, sidhuvudet) slår av strecket. Text utan dekor är aldrig klickbar.
 - **Avstängd:** Primär visas som kontur, inte halvgenomskinlig accent.
 - **Tryckt (`aria-pressed="true"`):** Neutral `--mid`-kontur på `--sel`-bakgrund, text i `--tx`, ingen accent (Q1 c). Till exempel Historik när panelen är öppen och Ny Scope medan formuläret är öppet (primärknappen tappar då sin fyllning). En regel i `app.css`; menyrader utan kontur (vald Signatur i menyn) visar tryckt med fet `--tx`-text.
 - **Mer:** Sällsynta handlingar (Byt namn, Flytta, Kopiera länk, Bädda in, Markera Avslutat, Ta bort) ligger bakom en "Mer"-knapp vid rubriken. På Funktionsområdet står bara "Nytt Projekt" och "Mer" framme (Q18 b).
@@ -313,6 +314,17 @@ Kullen är en cosinusbana från Läge 0 till 100 med krönet vid 50. Stjärnorna
 - **Dimmad:** Opacitet 0,45; används för stjärnorna i Avslutade Projekt på Stjärnkartan. Ett Avslutat Projekt är inte skrivskyddat: dess status följer Läge, så den som flyttar en Scope från 100 öppnar det igen.
 - **Etiketter:** Placeras utan krock, staplas med ledarlinjer (0,8 px) och hålls inom rutan; vid Läge nära 0 och 100 förankras de inåt.
 - **Ögonblick:** Släpp som korsar 50 eller landar på 100 får en kort glimt (300–400 ms). Inget under `prefers-reduced-motion`.
+
+### Rörelse (mikroanimationer)
+Korta (120–900 ms), exponentiell ease-out, aldrig studs; allt stängs av under `prefers-reduced-motion`. Övergångarna bor i `src/web/lib/rorelse.ts`.
+- **Live:** en Scope som någon annan flyttar glider till sitt nya Läge (0,6 s), glimtar en gång, och dess rad i Scope-listan lyser upp och tonar tillbaka. Egna drag räknas inte.
+- **Ny och borttagen Scope:** stjärnan föds (tonar in och växer från 40 %) och raden tonar in; en borttagen tonar ut.
+- **Hämta från Notion nu:** en liten kropp i omlopp på knappen medan hämtningen pågår; "Senast hämtat" lyser upp en gång efteråt.
+- **Flytande lager:** menyer (Mer, Signatur) och Bädda in sjunker 4 px på plats medan de tonar in; toasten och "Vem flyttade …?"-remsan stiger 8 px.
+- **Tema:** ikonen vrids ett kvarts varv när den byts, och färgerna tonar över i 0,3 s.
+- **Släpp på Stjärnkartan:** stjärnan tindrar som en stjärna på himlen i samma ögonblick som den släpps: ett svagt, brett vitt sken (3,4 × radien, oskarpt, högst 0,12) och en kärna som vitnar lite (högst 0,22), mjukt upp på ca 0,8 s och en lång, långsam avtoning på 2 s (2,8 s totalt), innan ändringen är sparad. Krönet och 100 glimtar som förut när den sparats.
+- **Kvitton:** "Kopierad" tonar in med en kort glöd.
+- **Nedräkning:** stapeln fylls från tom första gången den visas.
 
 ### Embed-listan
 Rader 5px 12px, rak kant, prick (7 px) i rampfärg, namn med ellips, Ägare i `--dim`, Läge i 700. Vald och hover: `--sel`. Vald rad får ✦ före namnet.

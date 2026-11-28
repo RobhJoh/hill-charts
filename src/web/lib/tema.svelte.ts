@@ -19,6 +19,15 @@ let nu = $state<Tema>(start);
 function tillämpa(t: Tema) {
   document.documentElement.dataset.theme = t;
 }
+
+/** A switch the person made: colours cross-fade for 300 ms (app.css `.tema-byte`). */
+let byteTimer: ReturnType<typeof setTimeout> | undefined;
+function tonaByte() {
+  const rot = document.documentElement;
+  rot.classList.add("tema-byte");
+  clearTimeout(byteTimer);
+  byteTimer = setTimeout(() => rot.classList.remove("tema-byte"), 350);
+}
 tillämpa(start);
 
 export const tema = {
@@ -26,6 +35,7 @@ export const tema = {
     return nu;
   },
   sätt(t: Tema) {
+    tonaByte();
     nu = t;
     tillämpa(t);
     try {

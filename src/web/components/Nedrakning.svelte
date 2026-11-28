@@ -73,10 +73,22 @@
   .liten .bar {
     height: 3px;
   }
+  /* The bar fills from empty once, when it first appears. */
   .fill {
     display: block;
     height: 100%;
     background: var(--mid);
+    animation: fyll 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  @keyframes fyll {
+    from {
+      width: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      animation: none;
+    }
   }
   .fill.över,
   .fill.slut {

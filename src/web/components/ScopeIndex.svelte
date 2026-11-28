@@ -8,9 +8,11 @@
   import type { PersonVy, ScopeVy } from "../../core/index.js";
   import { lägeFärg, rampGradient, type Tema } from "../lib/hill.js";
   import { personHref } from "../lib/links.js";
+  import { tona } from "../lib/rorelse.js";
 
   let {
     scopes,
+    rörda = [],
     personer,
     tema,
     valt = null,
@@ -23,6 +25,8 @@
     ontabort,
   }: {
     scopes: ScopeVy[];
+    /** Scopes just moved by someone else (live sync): their row lights up once. */
+    rörda?: string[];
     /** All Personer; only active ones can be chosen as Ägare. */
     personer: PersonVy[];
     tema: Tema;
@@ -177,7 +181,7 @@
       </thead>
       <tbody>
         {#each scopes as s (s.id)}
-          <tr class:valt={s.id === valt}>
+          <tr class:valt={s.id === valt} class:rörd={rörda.includes(s.id)} in:tona={{ duration: 300 }} out:tona>
             <td><span class="dot" style:background={lägeFärg(s.läge, tema)}></span></td>
             <td class="namn">
               {#if byterNamn === s.id}
@@ -293,6 +297,20 @@
     padding: 6px;
     border-bottom: 1px solid var(--line);
     vertical-align: middle;
+  }
+  /* Moved by someone else: the row lights up and fades back (Ljus-inte-skugga). */
+  tr.rörd td {
+    animation: rörd 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes rörd {
+    from {
+      background: color-mix(in oklab, var(--orbit) 30%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    tr.rörd td {
+      animation: none;
+    }
   }
   tr.valt td {
     background: var(--sel);

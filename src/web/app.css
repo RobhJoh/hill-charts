@@ -66,8 +66,20 @@ body {
   background: var(--red);
   color: var(--red-on);
 }
+/* Three kinds of quiet things, told apart by shape, not colour:
+   plain text has no decoration; a link has an underline (thin, offset, in a
+   faded currentColor that firms up on hover); a quiet button has a frame.
+   Navigational blocks (cells, crumbs, headings, the site header) turn the
+   underline off themselves. */
 a {
   color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  text-decoration-color: currentColor;
 }
 button,
 input,
@@ -90,14 +102,16 @@ button.pr {
   border-color: var(--red);
   color: var(--red-on);
 }
+/* Quiet (ghost) button: always framed, so it never reads as text or a link;
+   a fainter frame and --mid text keep it below the standard button. */
 button.quiet {
-  border-color: transparent;
-  color: var(--dim);
-  padding: 4px 8px;
+  border-color: color-mix(in oklab, var(--btn) 55%, transparent);
+  color: var(--mid);
+  padding: 4px 9px;
 }
 button.quiet:hover {
   color: var(--tx);
-  border-color: var(--line);
+  border-color: var(--mid);
 }
 button:disabled {
   opacity: 0.6;
@@ -140,6 +154,43 @@ input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 2px;
+}
+
+/* A copy receipt ("Kopierad"): fades in with a short glow (Ljus-inte-skugga). */
+.kvittens {
+  animation: kvittens 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes kvittens {
+  from {
+    opacity: 0;
+    color: var(--tx);
+    text-shadow: 0 0 10px color-mix(in oklab, var(--orbit) 80%, transparent);
+  }
+  25% {
+    opacity: 1;
+    color: var(--tx);
+    text-shadow: 0 0 10px color-mix(in oklab, var(--orbit) 80%, transparent);
+  }
+}
+/* Switching theme: colours cross-fade for a moment instead of flashing
+   (set by tema.svelte.ts while the switch runs). */
+:root.tema-byte,
+:root.tema-byte * {
+  transition:
+    background-color 0.3s ease-out,
+    color 0.3s ease-out,
+    border-color 0.3s ease-out,
+    fill 0.3s ease-out,
+    stroke 0.3s ease-out !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kvittens {
+    animation: none;
+  }
+  :root.tema-byte,
+  :root.tema-byte * {
+    transition: none !important;
+  }
 }
 
 h1 {

@@ -12,6 +12,7 @@
   // pixels (13px type at any size), with no starfield, grid or scale; the
   // halves' names stand under the baseline when the box is over 150 px high.
   import { untrack } from "svelte";
+  import { födas, tona } from "../lib/rorelse.js";
   import type { ScopeVy } from "../../core/index.js";
   import {
     RUTA,
@@ -50,6 +51,7 @@
     pulsVidSpar = false,
     väntar = null,
     puls = null,
+    rörda = [],
     onvälj,
     onpeka,
     onflytta,
@@ -77,12 +79,14 @@
     märken?: Record<string, string>;
     /** Scopes drawn dimmed (the Stjärnkarta's Avslutade Projekt). */
     dimmade?: string[];
-    /** Pulse a star's glow after every saved drop, not only at the crest or 100 (the Stjärnkarta). */
+    /** Blink a star lightly the moment it is dropped, not only glint at the crest or 100 (the Stjärnkarta). */
     pulsVidSpar?: boolean;
     /** The star whose move is held for a Signatur: dashed ring until it is saved. */
     väntar?: string | null;
     /** A star whose glow pulses once (a saved move's receipt): the same glint as `pulsVidSpar`. */
     puls?: string | null;
+    /** Scopes just moved by someone else (live sync): they glide to their new Läge and glow once. */
+    rörda?: string[];
     onvälj?: (id: string | null) => void;
     /** A star is pointed at (hover), or no longer (null). */
     onpeka?: (id: string | null) => void;
@@ -208,14 +212,28 @@
     glimtTimer = setTimeout(() => (glimt = null), 900);
   }
 
+  /** Saved: the crest or 100 still glints (the release already blinked, with `pulsVidSpar`). */
   function glimta(id: string, från: number, till: number) {
-    const sort = glimtVidSpar(från, till, pulsVidSpar);
+    const sort = glimtVidSpar(från, till, false);
     if (sort) tänd(id, sort);
+  }
+
+  /** The moment of release (`pulsVidSpar`): the star blinks lightly, before the write is done. */
+  let blink = $state<{ id: string; n: number } | null>(null);
+  let blinkTimer: ReturnType<typeof setTimeout> | undefined;
+  function blinka(id: string) {
+    clearTimeout(blinkTimer);
+    blink = { id, n: untrack(() => blink?.n ?? 0) + 1 };
+    blinkTimer = setTimeout(() => (blink = null), 3000);
   }
 
   // A receipt from outside (the embed's saved move): the same pulse as `pulsVidSpar`.
   $effect(() => {
     if (puls) tänd(puls, "puls");
+  });
+  // Someone else's move: the same receipt pulse on the star.
+  $effect(() => {
+    for (const id of rörda) tänd(id, "puls");
   });
 
   /** Stars whose drop is being written (or held for a Signatur). */
@@ -232,6 +250,7 @@
       return;
     }
     skickas.add(s.id);
+    if (pulsVidSpar) blinka(s.id);
     try {
       await onflytta(s.id, läge);
       glimta(s.id, s.läge, läge);
@@ -356,7 +375,9 @@
       class="scope"
       class:dras={pågående[s.id] !== undefined}
       class:dimmad={dimmade.includes(s.id)}
-      class:glider={glider[s.id]}
+      class:glider={glider[s.id] || rörda.includes(s.id)}
+      in:födas
+      out:tona={{ duration: 320 }}
       role={onflytta ? "slider" : "img"}
       tabindex={onflytta || onvälj ? 0 : undefined}
       aria-label="{s.namn}, Läge {läge}, Ägare {s.ägare.namn}{s.stilla ? `, ingen rörelse på ${s.stillaDagar} dagar` : ""}"
@@ -400,6 +421,12 @@
         <circle class="stilla" cx={x} cy={y} r="14" />
         <polyline class="stilla" points={not.punkter.map((p) => p.join(",")).join(" ")} />
         <text class="stillatext" x={not.text.x} y={not.text.y} text-anchor={not.text.anchor}>{not.text.innehåll}</text>
+      {/if}
+      {#if blink?.id === s.id}
+        {#key blink.n}
+          <circle class="blinkglöd" cx={x} cy={y} r={r * 3.4} />
+          <circle class="blink" cx={x} cy={y} {r} />
+        {/key}
       {/if}
       {#if glimt?.id === s.id}
         {#key glimt.n}
@@ -495,13 +522,22 @@
     stroke-width: 2;
     stroke-dasharray: 4 3;
   }
+  /* Gliding back after an unsaved drop, or to a Läge someone else set. */
   .glider circle {
     transition:
-      cx 0.35s ease-out,
-      cy 0.35s ease-out;
+      cx 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      cy 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glider text,
+  .glider line {
+    transition:
+      x 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      y 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
   @media (prefers-reduced-motion: reduce) {
-    .glider circle {
+    .glider circle,
+    .glider text,
+    .glider line {
       transition: none;
     }
   }
@@ -574,6 +610,38 @@
       opacity: 0;
     }
   }
+  /* A drop on the Stjärnkarta twinkles like a star in the sky: a faint, wide
+     white haze swells and fades, and the core whitens a little. Soft in and out. */
+  .blink,
+  .blinkglöd {
+    fill: #fff;
+    opacity: 0;
+    pointer-events: none;
+    animation: blink 2.8s linear;
+  }
+  .blinkglöd {
+    filter: blur(5px);
+    animation-name: blinkglöd;
+  }
+  /* Up in about 0.8 s, then a long, slow fade (2 s) that tapers off gently. */
+  @keyframes blink {
+    from {
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    28% {
+      opacity: 0.22;
+      animation-timing-function: cubic-bezier(0.35, 0, 0.45, 1);
+    }
+  }
+  @keyframes blinkglöd {
+    from {
+      animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    28% {
+      opacity: 0.12;
+      animation-timing-function: cubic-bezier(0.35, 0, 0.45, 1);
+    }
+  }
   .målring {
     fill: none;
     stroke-width: 1.2;
@@ -595,6 +663,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .glimt,
+    .blink,
+    .blinkglöd,
     .målring {
       animation: none;
     }

@@ -93,14 +93,18 @@
     <span class="cap">1. Klistra in i Notion och välj Create embed</span>
     <span class="rad">
       <input readonly value={embedUrl} bind:this={fält} onfocus={(e) => e.currentTarget.select()} />
-      <button class="quiet" onclick={kopieraEmbed}>{kopierad === "embed" ? "Kopierad" : "Kopiera"}</button>
+      <button class="quiet" onclick={kopieraEmbed}
+        >{#if kopierad === "embed"}<span class="kvittens">Kopierad</span>{:else}Kopiera{/if}</button
+      >
     </span>
   </label>
   <div class="lbl">
     <span class="cap">2. Klistra in länken under, för Notions mobilappar som inte visar inbäddningar</span>
     <span class="rad">
       <a class="länk" href={url} target="_blank" rel="noopener">{radText}</a>
-      <button class="quiet" onclick={kopieraRad}>{kopierad === "rad" ? "Kopierad" : "Kopiera"}</button>
+      <button class="quiet" onclick={kopieraRad}
+        >{#if kopierad === "rad"}<span class="kvittens">Kopierad</span>{:else}Kopiera{/if}</button
+      >
     </span>
   </div>
   <button class="quiet stäng" onclick={() => dialog?.close()}>Stäng</button>
@@ -109,6 +113,30 @@
 <style>
   /* A modal in the top layer: centred on desktop, never wider than the
      screen minus 16 px on each side. */
+  /* Opens with the same 4 px drop and fade as the menus; the backdrop fades in. */
+  .panel[open] {
+    animation: sjunk 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .panel[open]::backdrop {
+    animation: tona-in 0.2s ease-out;
+  }
+  @keyframes sjunk {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes tona-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel[open],
+    .panel[open]::backdrop {
+      animation: none;
+    }
+  }
   .panel {
     width: min(480px, calc(100vw - 32px));
     max-width: none;

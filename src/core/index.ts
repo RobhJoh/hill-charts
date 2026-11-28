@@ -18,7 +18,7 @@ export type { Storage } from "./storage.js";
 export type * from "./types.js";
 export { randomId } from "./ids.js";
 export type { UppdateringLyssnare } from "./live.js";
-export { slug, funktionsområdeHref, projektHref, personHref, idFrånSegment, ANKARE, hjälpHref } from "./links.js";
+export { slug, funktionsområdeHref, projektHref, personHref, idFrånSegment, ANKARE, hjälpHref, UTAN_FUNKTIONSOMRÅDE_HREF } from "./links.js";
 export type { Ankare } from "./links.js";
 export { dagarMellan, idagFrån, plusDagar } from "./datum.js";
 export { dagarSedan, DYGN_MS, STILLA_EFTER_DAGAR, ärStilla } from "./status.js";

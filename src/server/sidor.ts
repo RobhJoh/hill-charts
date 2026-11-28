@@ -1,5 +1,6 @@
 // Server side of the stable links (#40): /p/<id>-<namn>, /f/<id>-<namn> and
-// /person/<id>-<namn>. Only the id counts. The server looks the id up so that
+// /person/<id>-<namn>, plus the Utan funktionsområde page (#95), which exists
+// only while some Projekt has no Funktionsområde. Only the id counts. The server looks the id up so that
 // a non-canonical slug redirects, an unknown or Raderad id is a real 404, and
 // link previews get Open Graph tags; the SPA renders the page itself.
 import {
@@ -8,6 +9,7 @@ import {
   idFrånSegment,
   personHref,
   projektHref,
+  UTAN_FUNKTIONSOMRÅDE_HREF,
   type Apogee,
 } from "../core/index.js";
 
@@ -37,7 +39,7 @@ export const BORTTAGET = {
 export const OG_BILD = "/og.png";
 
 const SLAG = ["p", "f", "person"] as const;
-type Slag = (typeof SLAG)[number];
+type Slag = (typeof SLAG)[number] | "utan";
 
 /**
  * The kind and id of a page path, or undefined if it is no such page.
@@ -45,6 +47,7 @@ type Slag = (typeof SLAG)[number];
  */
 export function sidaFrånPath(path: string): { slag: Slag; id: string; embed: boolean } | undefined {
   const parts = path.split("/").filter(Boolean);
+  if (parts.length === 1 && "/" + parts[0] === UTAN_FUNKTIONSOMRÅDE_HREF) return { slag: "utan", id: "", embed: false };
   const embed = parts.length === 3 && parts[0] === "p" && parts[2] === "embed";
   if (parts.length !== 2 && !embed) return undefined;
   const slag = SLAG.find((s) => s === parts[0]);
@@ -54,6 +57,17 @@ export function sidaFrånPath(path: string): { slag: Slag; id: string; embed: bo
 
 export async function slåUpp(apogee: Apogee, slag: Slag, id: string): Promise<Sida> {
   try {
+    if (slag === "utan") {
+      const utan = await apogee.utanFunktionsområde();
+      if (!utan) return { finns: false };
+      return {
+        finns: true,
+        href: UTAN_FUNKTIONSOMRÅDE_HREF,
+        namn: "Utan funktionsområde",
+        beskrivning: `Utan funktionsområde · ${utan.projekt.length} Projekt`,
+        borttagen: false,
+      };
+    }
     if (slag === "p") {
       const p = await apogee.getProjekt(id);
       return {

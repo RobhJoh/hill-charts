@@ -1,7 +1,7 @@
 // The Genomgång bar's pure parts: where a step's link leads, and the place
 // and counter it shows ("Ekonomi · 3 av 17").
 import type { GenomgångSteg, GenomgångVy } from "../../core/index.js";
-import { funktionsområdeHref, projektHref } from "./links.js";
+import { funktionsområdeHref, projektHref, UTAN_FUNKTIONSOMRÅDE_HREF } from "./links.js";
 
 /** The canonical URL of the page a step leads to. */
 export function stegHref(steg: GenomgångSteg): string {
@@ -11,7 +11,7 @@ export function stegHref(steg: GenomgångSteg): string {
     case "projekt":
       return projektHref({ id: steg.id!, namn: steg.namn });
     case "utan-funktionsområde":
-      return "/utan-funktionsomrade";
+      return UTAN_FUNKTIONSOMRÅDE_HREF;
   }
 }
 

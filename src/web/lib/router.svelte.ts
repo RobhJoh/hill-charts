@@ -2,11 +2,12 @@
 // internal links are intercepted and pushed onto history. App starts it on
 // mount (startaRouter).
 import { tick } from "svelte";
-import { ankareFrånHash, idFrånSegment } from "./links.js";
+import { ankareFrånHash, idFrånSegment, UTAN_FUNKTIONSOMRÅDE_HREF } from "./links.js";
 
 export type Route =
   | { sida: "start" }
   | { sida: "funktionsområde"; id: string }
+  | { sida: "utan-funktionsområde" }
   | { sida: "projekt"; id: string }
   | { sida: "embed"; id: string }
   | { sida: "personer" }
@@ -22,6 +23,7 @@ export function parse(pathname: string): Route {
   if (parts.length === 2 && parts[0] === "p") return { sida: "projekt", id: idFrånSegment(parts[1]!) };
   if (parts.length === 3 && parts[0] === "p" && parts[2] === "embed") return { sida: "embed", id: idFrånSegment(parts[1]!) };
   if (parts.length === 2 && parts[0] === "person") return { sida: "person", id: idFrånSegment(parts[1]!) };
+  if (parts.length === 1 && "/" + parts[0] === UTAN_FUNKTIONSOMRÅDE_HREF) return { sida: "utan-funktionsområde" };
   if (parts.length === 1 && parts[0] === "mina") return { sida: "mina" };
   if (parts.length === 1 && parts[0] === "hjalp") return { sida: "hjälp" };
   // Inställningar holds only Personer in v1.

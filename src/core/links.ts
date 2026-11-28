@@ -34,6 +34,9 @@ export function idFrånSegment(segment: string): string {
   return decoded.split("-")[0] ?? "";
 }
 
+/** The Utan funktionsområde page's path (#95). */
+export const UTAN_FUNKTIONSOMRÅDE_HREF = "/utan-funktionsomrade";
+
 /** The help page's path (an SPA route; the server serves the app there). */
 export const HJÄLP = "/hjalp";
 

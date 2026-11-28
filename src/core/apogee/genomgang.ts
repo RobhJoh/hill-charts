@@ -6,6 +6,7 @@ import { nuvarande } from "../diagram.js";
 import type { FunktionsområdeId, Projekt, ProjektId } from "../types.js";
 import type { Kärna } from "./karna.js";
 import { efterNamn } from "./vyer.js";
+import { DomainError } from "../errors.js";
 
 /** Where in the Genomgång: a Funktionsområde's page, a Projekt's page, or Utan funktionsområde. */
 export type GenomgångPlats =
@@ -56,7 +57,9 @@ export function genomgång(k: Kärna) {
 
   /**
    * Every step, Borttagna left out: each Funktionsområde (name order) followed
-   * by its Projekt, then the Projekt with no Funktionsområde.
+   * by its Projekt, then Utan funktionsområde followed by its Projekt. The
+   * Utan funktionsområde step is listed but not part of the Genomgång when
+   * it has no Projekt, so its page still finds its neighbours.
    */
   async function fullLista(): Promise<Rad[]> {
     const [allaFo, allaProjekt] = await Promise.all([storage.listFunktionsområden(), storage.listProjekt()]);
@@ -68,7 +71,16 @@ export function genomgång(k: Kärna) {
       const avslutat = egna.length > 0 && egna.every((p) => p.avslutat);
       rader.push({ typ: "funktionsområde", id: fo.id, namn: fo.namn, avslutat, grupp: fo.namn, ingår: true }, ...egna);
     }
-    rader.push(...(await projektRader(projekt.filter((p) => p.funktionsområdeId === undefined), UTAN_FUNKTIONSOMRÅDE)));
+    const utan = await projektRader(projekt.filter((p) => p.funktionsområdeId === undefined), UTAN_FUNKTIONSOMRÅDE);
+    const utanSteg: Rad = {
+      typ: "utan-funktionsområde",
+      id: null,
+      namn: UTAN_FUNKTIONSOMRÅDE,
+      avslutat: false,
+      grupp: UTAN_FUNKTIONSOMRÅDE,
+      ingår: utan.length > 0,
+    };
+    rader.push(utanSteg, ...utan);
     return rader;
   }
 
@@ -76,7 +88,8 @@ export function genomgång(k: Kärna) {
     /**
      * The Genomgång at `plats`: its neighbouring steps, its position and its
      * group. A Borttaget place has no neighbours and no position. An unknown
-     * id is the usual "finns-inte".
+     * id is the usual "finns-inte", and so is Utan funktionsområde when every
+     * Projekt has a Funktionsområde (it has no page then).
      */
     async genomgång(plats: GenomgångPlats): Promise<GenomgångVy> {
       let id: string | null = null;
@@ -91,6 +104,8 @@ export function genomgång(k: Kärna) {
           return { ...TOM, grupp: fo?.namn ?? UTAN_FUNKTIONSOMRÅDE };
         }
         id = p.id;
+      } else if (!(await storage.listProjekt()).some((p) => p.funktionsområdeId === undefined)) {
+        throw new DomainError("finns-inte", "Alla Projekt har ett Funktionsområde");
       }
       const rader = await fullLista();
       const i = rader.findIndex((r) => r.typ === plats.typ && r.id === id);

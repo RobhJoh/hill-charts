@@ -308,6 +308,22 @@ describe("Genomgång", () => {
     expect((await api("GET", "/api/projekt/saknas/genomgang")).status).toBe(404);
     expect((await api("GET", "/api/funktionsomraden/saknas/genomgang")).status).toBe(404);
   });
+
+  it("serves the Genomgång for Utan funktionsområde, and 404 when every Projekt has a Funktionsområde", async () => {
+    const storage = createMemoryStorage();
+    const { api, notion } = await start(storage);
+    const kassan = await notion.projekt("Kassan", "Ekonomi");
+    expect((await api("GET", "/api/utan-funktionsomrade/genomgang")).status).toBe(404);
+    await storage.saveProjekt({ id: "p1", namn: "Sökindex", skapad: "2026-11-01T10:00:00.000Z" });
+    const svar = await api("GET", "/api/utan-funktionsomrade/genomgang");
+    expect(svar.status).toBe(200);
+    expect(svar.body).toEqual({
+      föregående: { typ: "projekt", id: kassan, namn: "Kassan", avslutat: false },
+      nästa: { typ: "projekt", id: "p1", namn: "Sökindex", avslutat: false },
+      position: { nummer: 3, antal: 4 },
+      grupp: "Utan funktionsområde",
+    });
+  });
 });
 
 describe("Scopes", () => {
@@ -545,6 +561,22 @@ describe("stable links (#40)", () => {
       expect(await res.text(), path).toContain("<title>Finns inte längre · Apogee</title>");
     }
     expect((await get(`/f/${fo}`)).status).toBe(302);
+  });
+
+  it("serves the Utan funktionsområde page when a Projekt has no Funktionsområde, and 404 otherwise", async () => {
+    const storage = createMemoryStorage();
+    const { base, notion } = await start(storage);
+    await notion.projekt("Kassan", "Ekonomi");
+    const saknas = await fetch(`${base}/utan-funktionsomrade`);
+    expect(saknas.status).toBe(404);
+    expect(saknas.headers.get("content-type")).toMatch(/^text\/html/);
+    expect(await saknas.text()).toContain("<title>Finns inte längre · Apogee</title>");
+
+    await storage.saveProjekt({ id: "p1", namn: "Sökindex", skapad: "2026-11-01T10:00:00.000Z" });
+    const sida = await fetch(`${base}/utan-funktionsomrade`);
+    expect(sida.status).toBe(200);
+    expect(sida.headers.get("content-type")).toMatch(/^text\/html/);
+    expect(await sida.text()).toContain("<title>Utan funktionsområde · Apogee</title>");
   });
 
   it("renders Open Graph tags with the name, the Funktionsområde and a static image", async () => {

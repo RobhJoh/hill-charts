@@ -1,2 +1,2 @@
 // The SPA builds every link with the core's canonical URL functions (#40).
-export { slug, funktionsområdeHref, projektHref, personHref, idFrånSegment, ANKARE, ankareFrånHash, hjälpHref } from "../../core/links.js";
+export { slug, funktionsområdeHref, projektHref, personHref, idFrånSegment, ANKARE, ankareFrånHash, hjälpHref, UTAN_FUNKTIONSOMRÅDE_HREF } from "../../core/links.js";

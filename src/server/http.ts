@@ -170,6 +170,10 @@ export function createHandler({ apogee, webDir, publicUrl, skrivkö }: ServerOpt
     if (method === "GET" && resource === "utan-funktionsomrade" && id === undefined) {
       return { status: 200, body: await apogee.utanFunktionsområde() };
     }
+    // Its Genomgång (read-only): GET /api/utan-funktionsomrade/genomgang.
+    if (method === "GET" && resource === "utan-funktionsomrade" && id === "genomgang") {
+      return { status: 200, body: await apogee.genomgång({ typ: "utan-funktionsområde" }) };
+    }
     if (resource === "funktionsomraden") {
       if (method === "GET" && id !== undefined) {
         return { status: 200, body: await apogee.getFunktionsområde(id) };

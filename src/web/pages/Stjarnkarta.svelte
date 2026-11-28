@@ -142,7 +142,6 @@
             tema={tema.nu}
             {valt}
             {märken}
-            pulsVidSpar
             onvälj={(s) => (valt = s)}
             onflytta={flytta}
           />

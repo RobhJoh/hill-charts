@@ -18,11 +18,12 @@
   import BaddaIn from "../components/BaddaIn.svelte";
   import Mer, { type MerPost } from "../components/Mer.svelte";
   import { api, ApiError } from "../lib/api.js";
+  import { scopeÄndringar } from "../lib/rorelse.js";
   import { följLive, liveMål, senasteLaddning } from "../lib/live.js";
   import { Avbruten, laddaPersoner, signatur } from "../lib/signatur.svelte.js";
   import { tema } from "../lib/tema.svelte.js";
   import type { Flytt } from "../lib/vemremsa.js";
-  import { funktionsområdeHref, projektHref } from "../lib/links.js";
+  import { ANKARE, funktionsområdeHref, hjälpHref, projektHref } from "../lib/links.js";
   import { router } from "../lib/router.svelte.js";
   import StillaAntal from "../components/StillaAntal.svelte";
   import { grannar as ordnaGrannar } from "../lib/grannar.js";
@@ -44,10 +45,9 @@
   /** Whether the Funktionsområde is Borttaget too (then its Borttagna list is on the start page). */
   let foBorttaget = $state(false);
 
-  // --- Page head (Q5 a): the rare actions in Mer; dates and Milstolpar fold out ---
+  // --- Page head (Q5 a): the rare actions in Mer; dates and Milstolpar always shown ---
   let länk = $state<ReturnType<typeof KopieraLank>>();
   let bädda = $state<ReturnType<typeof BaddaIn>>();
-  let tidÖppen = $state(false);
 
   const mer = $derived.by((): MerPost[] => {
     if (!projekt) return [];
@@ -58,8 +58,20 @@
   });
 
   /** Reloads the Projekt and its Hill chart (after a write, and on live sync). */
+  /** The Scope this page is dragging, so its own move is not shown as someone else's. */
+  let egenFlytt: string | null = null;
+  /** Scopes moved by someone else, and new Scopes, since the last load (a moment's animation). */
+  let ändringar = $state<{ rörda: string[]; nya: string[] }>({ rörda: [], nya: [] });
+  let ändringTimer: ReturnType<typeof setTimeout> | undefined;
+
   const load = senasteLaddning(() => api.getProjekt(id), {
     async svar(svar, aktuell) {
+      const ä = scopeÄndringar(projekt?.id === svar.id ? projekt.scopes : undefined, svar.scopes, egenFlytt);
+      if (ä.rörda.length || ä.nya.length) {
+        clearTimeout(ändringTimer);
+        ändringar = ä;
+        ändringTimer = setTimeout(() => (ändringar = { rörda: [], nya: [] }), 1600);
+      }
       projekt = svar;
       // Canonical URL in the address bar (the server redirects; client-side links may be stale).
       const href = projektHref(svar);
@@ -110,10 +122,13 @@
     skrivFel = "";
     try {
       const namn = projekt?.scopes.find((s) => s.id === scopeId)?.namn ?? "";
+      egenFlytt = scopeId;
       await redigera((vem) => api.changeScope(id, scopeId, { läge }, vem), { scopeId, namn, läge });
     } catch (e) {
       if (!(e instanceof Avbruten)) skrivFel = felText(e, "Kunde inte spara");
       throw e;
+    } finally {
+      egenFlytt = null;
     }
   }
 
@@ -248,14 +263,6 @@
               nästaMilstolpe={projekt.nästaMilstolpe}
             />
           </span>
-          {#if !tidÖppen}
-            {#each projekt.datumVarningar as v (v)}<span class="varning">· {v}</span>{/each}
-          {/if}
-          <button class="quiet" aria-expanded={tidÖppen} onclick={() => (tidÖppen = !tidÖppen)}>
-            {projekt.tidsplan.startdatum || projekt.tidsplan.slutdatum || projekt.tidsplan.milstolpar.length > 0
-                ? "Datum och Milstolpar"
-                : "Milstolpar"}
-          </button>
           {#if projekt.projektledare}
             <span class="ledare">Projektledare {personNamn(projekt.projektledare)}</span>
           {/if}
@@ -280,8 +287,8 @@
         <KopieraLank bind:this={länk} knapp={false} href={projektHref(projekt)} />
         <BaddaIn bind:this={bädda} knapp={false} namn={projekt.namn} href={projektHref(projekt)} />
       </div>
-      {#if tidÖppen}
-      <!-- Under Visa the banner is the only time shown (now's dates are dimmed and inert). -->
+      <!-- Dates and Milstolpar are always shown. Under Visa the banner is the only
+           time shown (now's dates are dimmed and inert). -->
       <div class="tid" class:dämpad={!!visning} inert={!!visning}>
         <Tidsplan
           tidsplan={projekt.tidsplan}
@@ -291,7 +298,6 @@
           ontabort={taBortMilstolpe}
         />
       </div>
-      {/if}
 
       {#if visning}
         {@const namn = (pid: string) => personer.find((p) => p.id === pid)?.namn ?? "Okänd"}
@@ -334,15 +340,17 @@
             onvälj={(s) => (valt = s)}
             onflytta={flyttaScope}
             väntar={signatur.hållen?.scopeId}
+            rörda={ändringar.rörda}
           />
         </div>
         <!-- Right under the chart (Q19 a); the arrow keys only where there is a keyboard-like pointer. -->
         <p class="dra">
-          Dra en stjärna längs banan för att ändra dess Läge.<span class="tangenter">
+          Dra en stjärna längs banan för att ändra dess Läge.{" "}<span class="tangenter">
             Markera och använd piltangenterna (Shift = 10 steg).</span
           >
         </p>
       {/if}
+      <p class="läs"><a href={hjälpHref(ANKARE.läsaDiagrammet)}>Så läser du diagrammet</a></p>
       {#if skrivFel}<p class="error" role="alert">{skrivFel}</p>{/if}
     </div>
 
@@ -361,6 +369,7 @@
       {:else}
       <ScopeIndex
         scopes={projekt.scopes}
+        rörda={ändringar.rörda}
         {personer}
         tema={tema.nu}
         {valt}
@@ -463,10 +472,6 @@
     font-size: 14px;
     min-width: 0;
   }
-  .varning {
-    color: var(--mid);
-    font-style: italic;
-  }
   .utfall {
     position: relative;
     display: flex;
@@ -555,6 +560,10 @@
     margin: 8px 0 0;
     font-size: 14px;
     color: var(--dim);
+  }
+  .läs {
+    margin: 4px 0 0;
+    font-size: 14px;
   }
   /* A touch screen has no arrow keys. */
   @media not (any-pointer: fine) {

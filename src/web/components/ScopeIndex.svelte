@@ -7,10 +7,12 @@
   // Stjärnkarta; the Ägare is changed from the selected row's action row. Writes are the parent's callbacks.
   import type { PersonVy, ScopeVy } from "../../core/index.js";
   import { lägeFärg, rampGradient, type Tema } from "../lib/hill.js";
-  import { personHref } from "../lib/links.js";
+  import { hjälpHref, personHref } from "../lib/links.js";
+  import { tona } from "../lib/rorelse.js";
 
   let {
     scopes,
+    rörda = [],
     personer,
     tema,
     valt = null,
@@ -23,6 +25,8 @@
     ontabort,
   }: {
     scopes: ScopeVy[];
+    /** Scopes just moved by someone else (live sync): their row lights up once. */
+    rörda?: string[];
     /** All Personer; only active ones can be chosen as Ägare. */
     personer: PersonVy[];
     tema: Tema;
@@ -66,6 +70,12 @@
 
   function escapeStängerNy(e: KeyboardEvent) {
     if (e.key === "Escape") stängNy();
+  }
+
+  /** A click anywhere on a Scope's row selects it (or deselects it), except on its own controls. */
+  function radKlick(e: MouseEvent, id: string) {
+    if ((e.target as Element).closest("a, button, input, select, form")) return;
+    onvälj(id === valt ? null : id);
   }
 
   /** Focuses an element as soon as it is rendered. */
@@ -157,7 +167,8 @@
   {#if fel}<p class="error" role="alert">{fel}</p>{/if}
 
   {#if scopes.length === 0}
-    <p class="meta tom">Inga Scopes ännu.</p>
+    <!-- A Projekt with no Scopes yet links to the help page (#88). -->
+    <p class="meta tom">Inga Scopes ännu. <a href={hjälpHref()}>Så fungerar en Hill chart</a></p>
   {:else}
     <table>
       <!-- Fixed widths so the table fits a 320 px side column (#57): the name takes what is left and wraps. -->
@@ -177,7 +188,15 @@
       </thead>
       <tbody>
         {#each scopes as s (s.id)}
-          <tr class:valt={s.id === valt}>
+          <!-- The whole row selects the Scope; the name's button keeps it reachable by keyboard. -->
+          <tr
+            class="scope"
+            class:valt={s.id === valt}
+            class:rörd={rörda.includes(s.id)}
+            in:tona={{ duration: 300 }}
+            out:tona
+            onclick={(e) => radKlick(e, s.id)}
+          >
             <td><span class="dot" style:background={lägeFärg(s.läge, tema)}></span></td>
             <td class="namn">
               {#if byterNamn === s.id}
@@ -294,7 +313,28 @@
     border-bottom: 1px solid var(--line);
     vertical-align: middle;
   }
-  tr.valt td {
+  /* Moved by someone else: the row lights up and fades back (Ljus-inte-skugga). */
+  tr.rörd td {
+    animation: rörd 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes rörd {
+    from {
+      background: color-mix(in oklab, var(--orbit) 30%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    tr.rörd td {
+      animation: none;
+    }
+  }
+  tr.scope {
+    cursor: pointer;
+  }
+  tr.scope:hover td {
+    background: color-mix(in oklab, var(--sel) 60%, transparent);
+  }
+  tr.valt td,
+  tr.valt.scope:hover td {
     background: var(--sel);
   }
   .vm {
@@ -340,7 +380,8 @@
     font: 500 14px Barlow, system-ui, sans-serif;
     text-align: left;
   }
-  .länk:hover {
+  .länk:hover,
+  tr.scope:hover .länk {
     text-decoration: underline;
   }
   /* One line per Scope: a long Ägare name is cut, the full name is in title. */

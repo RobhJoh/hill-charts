@@ -35,10 +35,10 @@
     <button class="quiet" onclick={() => (läge = "vila")}>Stäng</button>
   </span>
 {:else if !knapp}
-  <span class="kvitto" role="status">{läge === "kopierad" ? "Länken är kopierad" : ""}</span>
+  <span class="kvitto" role="status">{#if läge === "kopierad"}<span class="kvittens">Länken är kopierad</span>{/if}</span>
 {:else}
   <button class="quiet" onclick={kopiera} aria-live="polite">
-    {läge === "kopierad" ? "Kopierad" : "Kopiera länk"}
+    {#if läge === "kopierad"}<span class="kvittens">Kopierad</span>{:else}Kopiera länk{/if}
   </button>
 {/if}
 

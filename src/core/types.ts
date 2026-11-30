@@ -99,6 +99,14 @@ export type PersonHändelse = {
 };
 
 /** Settings for all of Apogee. A missing field means its default. */
+/** How fresh the structure from Notion is (ADR 0003). Kept in storage, so it survives a restart. */
+export type SynkStatus = {
+  /** When the last successful fetch from Notion was (ISO time); null before the first. */
+  senastHämtat: string | null;
+  /** Why the latest fetch failed, and when; null once a fetch succeeds. Nothing changed then. */
+  fel: { tid: string; meddelande: string } | null;
+};
+
 export type Inställningar = {
   /** The Stilla-gräns, once someone has changed it: days, Signatur and time. */
   stillaGräns?: { dagar: number; vem: PersonId; tid: string };

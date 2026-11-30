@@ -1,4 +1,4 @@
-import type { Funktionsområde, Inställningar, Person, PersonHändelse, Projekt, ProjektId, Uppdatering } from "./types.js";
+import type { Funktionsområde, Inställningar, Person, PersonHändelse, Projekt, ProjektId, SynkStatus, Uppdatering } from "./types.js";
 
 /**
  * The domain-level storage interface (ADR 0001). The core reaches storage only
@@ -24,6 +24,11 @@ export interface Storage {
   readInställningar(): Promise<Inställningar>;
   /** Replaces the settings. */
   saveInställningar(inställningar: Inställningar): Promise<void>;
+
+  /** The Notion sync status; undefined before the first sync. */
+  readSynkStatus(): Promise<SynkStatus | undefined>;
+  /** Replaces the Notion sync status. */
+  saveSynkStatus(status: SynkStatus): Promise<void>;
 
   /** All Projekt, in no particular order. */
   listProjekt(): Promise<Projekt[]>;

@@ -126,14 +126,14 @@ describe("a failed fetch from Notion", () => {
 
     expect(await visade()).toEqual([["Ekonomi", ["Kassan"]]]);
     expect(await apogee.borttagnaFunktionsområden()).toEqual([]);
-    expect(apogee.synkStatus()).toEqual({
+    expect(await apogee.synkStatus()).toEqual({
       senastHämtat: "2026-11-24T10:00:00.000Z",
       fel: { tid: "2026-11-24T10:01:00.000Z", meddelande: "Notion svarar inte" },
     });
 
     källa.misslyckas(null);
     await notion.projekt("Kassan", "Ekonomi");
-    expect(apogee.synkStatus()).toEqual({ senastHämtat: "2026-11-24T10:01:00.000Z", fel: null });
+    expect(await apogee.synkStatus()).toEqual({ senastHämtat: "2026-11-24T10:01:00.000Z", fel: null });
   });
 });
 

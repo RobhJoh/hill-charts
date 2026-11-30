@@ -13,5 +13,7 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts", "vitest.config.ts"],
+  // Checked by tsconfig.cloudflare.json against the Workers types.
+  "exclude": ["src/cloudflare/**"]
 }

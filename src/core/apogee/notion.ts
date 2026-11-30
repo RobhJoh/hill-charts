@@ -3,17 +3,11 @@
 // writes an Uppdatering.
 import type { NotionFunktionsområde, NotionId, NotionKälla, NotionProjekt, NotionSnapshot } from "../notion.js";
 import { PERSON_HÄNDELSE_TYP } from "../typer.js";
-import type { Funktionsområde, FunktionsområdeId, Person, PersonId, Projekt } from "../types.js";
+import type { Funktionsområde, FunktionsområdeId, Person, PersonId, Projekt, SynkStatus } from "../types.js";
 import type { Kärna, Skrivkö } from "./karna.js";
 import { fältLika } from "../status.js";
 
-/** How fresh the structure from Notion is. Held in memory; a sync runs at startup. */
-export type SynkStatus = {
-  /** When the last successful fetch from Notion was (ISO time); null before the first. */
-  senastHämtat: string | null;
-  /** Why the latest fetch failed, and when; null once a fetch succeeds. Nothing changed then. */
-  fel: { tid: string; meddelande: string } | null;
-};
+export type { SynkStatus } from "../types.js";
 
 const ingenKälla: NotionKälla = {
   hämta: () => Promise.reject(new Error("Ingen Notion-källa är konfigurerad")),
@@ -21,7 +15,8 @@ const ingenKälla: NotionKälla = {
 
 export function notionSynk(k: Kärna, källa: NotionKälla = ingenKälla, iTur: Skrivkö = (steg) => steg()) {
   const { storage, now, newId } = k;
-  let status: SynkStatus = { senastHämtat: null, fel: null };
+  const ingenStatus: SynkStatus = { senastHämtat: null, fel: null };
+  const läsStatus = async () => (await storage.readSynkStatus()) ?? ingenStatus;
   let pågående: Promise<SynkStatus> | null = null;
 
   async function synka(): Promise<SynkStatus> {
@@ -31,11 +26,14 @@ export function notionSynk(k: Kärna, källa: NotionKälla = ingenKälla, iTur: 
       snapshot = await källa.hämta();
     } catch (error) {
       const meddelande = error instanceof Error ? error.message : String(error);
-      status = { ...status, fel: { tid, meddelande } };
+      await iTur(async () => storage.saveSynkStatus({ ...(await läsStatus()), fel: { tid, meddelande } }));
       throw error;
     }
-    await iTur(() => tillämpa(snapshot));
-    status = { senastHämtat: tid, fel: null };
+    const status: SynkStatus = { senastHämtat: tid, fel: null };
+    await iTur(async () => {
+      await tillämpa(snapshot);
+      await storage.saveSynkStatus(status);
+    });
     return { ...status };
   }
 
@@ -211,8 +209,8 @@ export function notionSynk(k: Kärna, källa: NotionKälla = ingenKälla, iTur: 
     },
 
     /** The sync state: when Apogee last fetched from Notion, and whether the latest fetch failed. */
-    synkStatus(): SynkStatus {
-      return { ...status };
+    synkStatus(): Promise<SynkStatus> {
+      return läsStatus();
     },
   };
 }

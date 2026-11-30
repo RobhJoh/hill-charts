@@ -9,6 +9,7 @@ import { createMemoryStorage } from "../storage/memory.js";
 import { createMemoryNotion } from "../notion/minne.js";
 import { notionStruktur } from "../core/test-struktur.js";
 import { createWriteQueue, startServer, type RunningServer } from "./http.js";
+import { exportera } from "../storage/export.js";
 
 const running: RunningServer[] = [];
 afterEach(async () => {
@@ -805,5 +806,29 @@ describe("the Notion embed (#43)", () => {
       expect(res.headers.get("content-security-policy"), res.url).toMatch(/frame-ancestors [^;]*https:\/\/www\.notion\.so/);
       expect(res.headers.has("x-frame-options"), res.url).toBe(false);
     }
+  });
+});
+
+describe("Export", () => {
+  it("serves everything at GET /api/export when the server is given an export, and is absent otherwise", async () => {
+    const storage = createMemoryStorage();
+    const apogee = createApogee({
+      storage,
+      notion: createMemoryNotion(),
+      now: () => new Date("2026-11-24T10:00:00Z"),
+      newId: () => "id1",
+    });
+    const utan = await startServer({ apogee, webDir: await webDir(), port: 0 });
+    const med = await startServer({ apogee, webDir: await webDir(), port: 0, exportera: () => exportera(storage) });
+    running.push(utan, med);
+    await apogee.createPerson("Ada", null);
+
+    const port = (s: RunningServer) => (s.address as AddressInfo).port;
+    expect((await fetch(`http://127.0.0.1:${port(utan)}/api/export`)).status).toBe(404);
+    const res = await fetch(`http://127.0.0.1:${port(med)}/api/export`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    const filer = await res.json();
+    expect(filer["personer.json"].personer).toEqual([expect.objectContaining({ namn: "Ada" })]);
   });
 });

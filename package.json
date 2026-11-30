@@ -4,25 +4,29 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "vite build && tsc -p tsconfig.server.json",
     "start": "node dist/node/server/main.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.cloudflare.json --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "dev:cf": "vite build && node scripts/dev-cf.mjs",
+    "deploy": "vite build && wrangler deploy"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",
     "svelte": "^5.59.1",
     "svelte-check": "^4.7.8",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^8.3.8",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.169.1"
   },
   "dependencies": {
     "ws": "^8.23.0"

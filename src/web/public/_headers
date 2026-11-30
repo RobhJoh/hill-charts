@@ -1,0 +1,7 @@
+# Workers Static Assets (Cloudflare): the headers every response carries
+# (ADR 0002), as SECURITY_HEADERS in src/server/hantera.ts does for the
+# Worker's own responses. Keep the two the same.
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'self' https://www.notion.so https://*.notion.so https://*.notion.site https://*.notion.com https://embed.notion.co

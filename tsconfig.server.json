@@ -8,5 +8,5 @@
     "lib": ["ES2023"]
   },
   "include": ["src/core/**/*.ts", "src/storage/**/*.ts", "src/notion/**/*.ts", "src/server/**/*.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.contract.ts"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.contract.ts", "src/**/*.testing.ts"]
 }

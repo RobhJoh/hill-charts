@@ -4,13 +4,12 @@ import { createApogee } from "./index.js";
 import { createMemoryStorage } from "../storage/memory.js";
 import { createMemoryNotion } from "../notion/minne.js";
 
-function setup() {
-  const storage = createMemoryStorage();
+function setup(storage = createMemoryStorage()) {
   const notion = createMemoryNotion();
   let klocka = new Date("2026-11-24T10:00:00Z");
   let n = 0;
   const apogee = createApogee({ storage, notion, now: () => klocka, newId: () => `id${++n}` });
-  return { apogee, notion, ställKlockan: (tid: string) => (klocka = new Date(tid)) };
+  return { apogee, notion, storage, ställKlockan: (tid: string) => (klocka = new Date(tid)) };
 }
 
 describe("synkaFrånNotion", () => {
@@ -125,12 +124,26 @@ describe("synkaFrånNotion", () => {
 
   it("reports when it last fetched from Notion", async () => {
     const { apogee, notion, ställKlockan } = setup();
-    expect(apogee.synkStatus()).toEqual({ senastHämtat: null, fel: null });
+    expect(await apogee.synkStatus()).toEqual({ senastHämtat: null, fel: null });
     await apogee.synkaFrånNotion();
     ställKlockan("2026-11-24T10:05:00Z");
     await apogee.synkaFrånNotion();
-    expect(apogee.synkStatus()).toEqual({ senastHämtat: "2026-11-24T10:05:00.000Z", fel: null });
+    expect(await apogee.synkStatus()).toEqual({ senastHämtat: "2026-11-24T10:05:00.000Z", fel: null });
     expect(notion.hämtningar).toBe(2);
+  });
+
+  it("keeps the sync status across a restart, as a Durable Object is restarted when idle", async () => {
+    const { apogee, notion, storage, ställKlockan } = setup();
+    await apogee.synkaFrånNotion();
+    ställKlockan("2026-11-24T10:05:00Z");
+    notion.misslyckas(new Error("Notion svarar inte"));
+    await expect(apogee.synkaFrånNotion()).rejects.toThrow("Notion svarar inte");
+
+    const omstartad = setup(storage).apogee;
+    expect(await omstartad.synkStatus()).toEqual({
+      senastHämtat: "2026-11-24T10:00:00.000Z",
+      fel: { tid: "2026-11-24T10:05:00.000Z", meddelande: "Notion svarar inte" },
+    });
   });
 });
 

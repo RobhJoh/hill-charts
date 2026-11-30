@@ -2,6 +2,8 @@
 
 The organization has not yet approved any hosting, and v1 must be developed fully locally and cost nothing to run. So the core is plain TypeScript that reaches storage only through a domain-level `interface` (fetch/save a Projekt, append an Uppdatering, read history, list Funktionsområden), and never assumes files. v1 ships one adapter: a single Node process writing one JSON document per Projekt plus an append-only Uppdatering log, with live sync over WebSockets for the open Hill chart only. The host is chosen at deploy time.
 
+Update: the host is now Cloudflare ([ADR 0004](0004-cloudflare-workers-and-one-durable-object.md)), with a SQLite adapter behind the same interface. The JSON files remain for the Node server.
+
 ## Considered options
 
 - **A database (SQLite, Postgres, D1)**: more robust, but an extra moving part that tens of users don't need. It stays a later adapter behind the same interface: a new implementation plus a one-off JSON-to-rows import.

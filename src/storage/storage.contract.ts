@@ -59,6 +59,19 @@ export function storageContract(name: string, makeFixture: () => Promise<Storage
       expect(await fixture.reopen().readInställningar()).toEqual({ stillaGräns });
     });
 
+    it("has no Notion sync status at first, then keeps the saved one across a reopen and returns copies", async () => {
+      const fixture = await makeFixture();
+      const { storage } = fixture;
+      expect(await storage.readSynkStatus()).toBeUndefined();
+      const status = {
+        senastHämtat: "2026-11-30T12:00:00.000Z",
+        fel: { tid: "2026-11-30T12:05:00.000Z", meddelande: "Notion svarar inte" },
+      };
+      await storage.saveSynkStatus(status);
+      (await storage.readSynkStatus())!.fel!.meddelande = "ändrad";
+      expect(await fixture.reopen().readSynkStatus()).toEqual(status);
+    });
+
     it("saves and lists Funktionsområden, replacing the whole set", async () => {
       const { storage } = await makeFixture();
       await storage.saveFunktionsområden([fo("f1", "Ekonomi"), fo("f2", "Plattform")]);

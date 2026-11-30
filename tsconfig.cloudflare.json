@@ -1,0 +1,11 @@
+{
+  // The Cloudflare Worker, checked against the Workers runtime's types
+  // instead of Node's and the DOM's.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src/cloudflare/**/*.ts"],
+  "exclude": []
+}

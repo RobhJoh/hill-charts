@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { följProjekt, liveMål } from "./live.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { följProjekt, liveMål, PULS } from "./live.js";
 
 /** A stand-in for the browser's WebSocket: the test decides when it opens. */
 class FalskSocket {
@@ -10,11 +10,15 @@ class FalskSocket {
   stängdFöreÖppning = false;
   stängd = false;
   onopen: (() => void) | null = null;
-  onmessage: (() => void) | null = null;
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  skickat: unknown[] = [];
   onerror: (() => void) | null = null;
   onclose: (() => void) | null = null;
   constructor(readonly url: string) {
     FalskSocket.alla.push(this);
+  }
+  send(data: unknown) {
+    this.skickat.push(data);
   }
   close() {
     if (this.readyState === FalskSocket.CONNECTING) this.stängdFöreÖppning = true;
@@ -28,14 +32,17 @@ class FalskSocket {
   }
 }
 
-const följ = (onÄndring = () => {}) => {
+const följ = (onÄndring = () => {}, pulsMs = 30_000) => {
   FalskSocket.alla = [];
   return följProjekt("ws://x/api/projekt/a/live", {
     onÄndring,
     WebSocket: FalskSocket as unknown as typeof WebSocket,
     väntaMs: () => 0,
+    pulsMs,
   });
 };
+
+afterEach(() => vi.useRealTimers());
 
 describe("Live-följning", () => {
   it("stopped while still connecting: never closes an unopened socket, closes it once it opens, and stays quiet", () => {
@@ -58,6 +65,27 @@ describe("Live-följning", () => {
     f.stäng();
     expect(socket.stängd).toBe(true);
     expect(FalskSocket.alla).toHaveLength(1);
+  });
+});
+
+describe("Live-följningens puls", () => {
+  it("sends a heartbeat while open, ignores the answer, and stops when the socket closes", () => {
+    vi.useFakeTimers();
+    let ändringar = 0;
+    const f = följ(() => ändringar++, 1000);
+    const socket = FalskSocket.alla[0]!;
+    vi.advanceTimersByTime(1000);
+    expect(socket.skickat).toEqual([]);
+    socket.öppna();
+    vi.advanceTimersByTime(2500);
+    expect(socket.skickat).toEqual([PULS, PULS]);
+    socket.onmessage?.({ data: "pong" });
+    expect(ändringar).toBe(1); // only the (re)connect
+    socket.onmessage?.({ data: "{}" });
+    expect(ändringar).toBe(2);
+    f.stäng();
+    vi.advanceTimersByTime(5000);
+    expect(socket.skickat).toHaveLength(2);
   });
 });
 

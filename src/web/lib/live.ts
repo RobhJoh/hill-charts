@@ -11,7 +11,16 @@ export type FöljAlternativ = {
   WebSocket?: typeof WebSocket;
   /** Wait before reconnect attempt `n` (0-based). Default: 0.5s doubling, max 10s. */
   väntaMs?: (n: number) => number;
+  /** Heartbeat interval while open (default 30 s); see PULS. */
+  pulsMs?: number;
 };
+
+/**
+ * The heartbeat the client sends while a socket is open. Cloudflare closes a
+ * WebSocket that carries no data for a while and asks for a client heartbeat;
+ * the Durable Object answers "pong" without waking. The Node server ignores it.
+ */
+export const PULS = "ping";
 
 export type Följning = {
   /** Reconnects now if the socket is down (e.g. the page became visible again). */
@@ -34,6 +43,7 @@ export function följProjekt(url: string, alt: FöljAlternativ): Följning {
   let försök = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stängd = false;
+  let puls: ReturnType<typeof setInterval> | undefined;
 
   function anslut() {
     clearTimeout(timer);
@@ -43,12 +53,20 @@ export function följProjekt(url: string, alt: FöljAlternativ): Följning {
     ws = socket;
     socket.onopen = () => {
       försök = 0;
+      clearInterval(puls);
+      puls = setInterval(() => {
+        if (ws === socket && socket.readyState === 1) socket.send(PULS);
+      }, alt.pulsMs ?? 30_000);
       alt.onÄndring();
     };
-    socket.onmessage = () => alt.onÄndring();
+    socket.onmessage = (e: MessageEvent) => {
+      if (e.data !== "pong") alt.onÄndring();
+    };
     socket.onerror = () => socket.close();
     socket.onclose = () => {
-      if (ws !== socket || stängd) return;
+      if (ws !== socket) return;
+      clearInterval(puls);
+      if (stängd) return;
       ws = undefined;
       timer = setTimeout(anslut, vänta(försök++));
     };
@@ -62,6 +80,7 @@ export function följProjekt(url: string, alt: FöljAlternativ): Följning {
     stäng() {
       stängd = true;
       clearTimeout(timer);
+      clearInterval(puls);
       const socket = ws;
       ws = undefined;
       if (!socket) return;

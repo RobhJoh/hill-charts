@@ -1,0 +1,30 @@
+// Apogee on Cloudflare (ADR 0004). `npm run deploy` builds the SPA and deploys.
+// Secrets: see src/cloudflare/worker.ts.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apogee",
+  "main": "src/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  // Served at apogee.<subdomain>.workers.dev until there is a custom domain (ADR 0004).
+  "workers_dev": true,
+  // No per-version preview URLs: one public address only.
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The API and the page routes (Open Graph tags, redirects, real 404s) go to
+    // the Worker; every other path is a static file or the SPA, free of charge.
+    "run_worker_first": ["/api/*", "/p/*", "/f/*", "/person/*", "/utan-funktionsomrade", "/robots.txt"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "APOGEE", "class_name": "ApogeeObjekt" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApogeeObjekt"] }],
+  // Which Notion data sources Apogee reads. Not secret; NOTION_TOKEN is (wrangler secret put).
+  "vars": {
+    "NOTION_PROJEKT_DATA_SOURCE_ID": "2a80c11b-7c5f-8062-8726-000b45b1899e",
+    "NOTION_FUNKTIONSOMRADEN_DATA_SOURCE_ID": "442942fa-32c9-4cd3-b794-e09366cfec20"
+  },
+  "observability": { "enabled": true }
+}

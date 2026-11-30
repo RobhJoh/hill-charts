@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { createApogee, randomId } from "../core/index.js";
 import { createJsonFileStorage } from "../storage/json-file.js";
+import { exportera } from "../storage/export.js";
 import { createFileNotion } from "../notion/fil.js";
 import { createNotionApi } from "../notion/api.js";
 import { createWriteQueue, startServer } from "./http.js";
@@ -55,8 +56,9 @@ const notionBeskrivning = notionSatt === 3 ? "Notions API" : notionFil;
 await mkdir(dataDir, { recursive: true });
 // One write queue for HTTP commands and the Notion sync (ADR 0001).
 const skrivkö = createWriteQueue();
+const storage = createJsonFileStorage(dataDir);
 const apogee = createApogee({
-  storage: createJsonFileStorage(dataDir),
+  storage,
   notion,
   skrivkö,
   now: () => new Date(),
@@ -68,6 +70,7 @@ const server = await startServer({
   webDir,
   port,
   host,
+  exportera: () => exportera(storage),
   ...(process.env.APOGEE_PUBLIC_URL ? { publicUrl: process.env.APOGEE_PUBLIC_URL } : {}),
 });
 console.log(`Apogee på http://${host}:${server.address.port} (data: ${dataDir}, Notion: ${notionBeskrivning})`);
